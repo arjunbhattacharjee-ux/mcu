@@ -65,6 +65,14 @@
   .tbtn:hover,.tbtn:active{background:rgba(124,58,237,.55)}
   .zoomlvl{color:var(--gold);font-weight:800;font-size:13.5px;min-width:86px;text-align:center}
   .search-msg{width:100%;color:var(--gold);font-size:13.5px;display:none}
+  .charsel{flex:0 1 250px;min-height:44px;padding:10px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.3);
+    background:#0f172a;color:#fff;font-size:15px;font-weight:700;max-width:100%}
+  .charsel:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(167,139,250,.35);outline:none}
+  .results{width:100%;display:none;flex-wrap:wrap;gap:6px;align-items:center;max-height:92px;overflow-y:auto;padding-top:2px}
+  .results .rl{color:#cbd5e1;font-size:13px;font-weight:700;margin-right:2px}
+  .rchip{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;
+    padding:5px 11px;font-size:13px;font-weight:700}
+  .rchip:hover,.rchip:active{background:rgba(124,58,237,.55)}
   .jumps{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;padding:12px 14px 2px}
   .jump{border-radius:999px;padding:8px 13px;font-size:13px;font-weight:800;background:transparent;border:1.5px solid}
   .jump:hover{background:rgba(255,255,255,.08)}
@@ -129,6 +137,8 @@
   svg.overview .hubcount{display:block}
   .legend b{color:var(--ink)}
   @media (max-width:560px){
+    .toolbar{position:static}
+    .charsel{flex:1 1 100%}
     svg.overview .node.hubnode,svg.overview .node.corenode{transform-box:fill-box;transform-origin:center}
     svg.overview .node.hubnode{transform:scale(2.1)}
     svg.overview .node.corenode{transform:scale(1.3)}
@@ -153,12 +163,14 @@
   <input class="search" id="search" type="search" list="earthlist" autocomplete="off"
          placeholder="Find an Earth — try 838, Miles, Blade, Logan, 1127…" aria-label="Search Earths">
   <datalist id="earthlist"></datalist>
+  <select class="charsel" id="charFilter" aria-label="Filter by character"></select>
   <button class="tbtn" id="zoomIn" type="button" aria-label="Zoom in">+ Zoom</button>
   <button class="tbtn" id="zoomOut" type="button" aria-label="Zoom out">− Zoom</button>
   <span class="zoomlvl" id="zoomlvl"></span>
   <button class="tbtn" id="reset" type="button">Reset view</button>
   <button class="tbtn" id="clear" type="button">Clear highlight</button>
   <div class="search-msg" id="searchMsg" role="status"></div>
+  <div class="results" id="results"></div>
 </div>
 
 <nav class="jumps" id="jumps" aria-label="Jump to a branch"></nav>
@@ -447,7 +459,6 @@ nodes.forEach(function(n){
     ev.stopPropagation();
     if (moved > 8) return;            /* it was a drag, not a tap */
     select(n.id);
-    if (n.kind==="hub" && svg.classList.contains("overview")) flyTo(n.id,1250);
   });
   svg.appendChild(g);
   nodeEls.set(n.id,g);
@@ -551,16 +562,19 @@ function goHome(){
   setVB();
 }
 document.getElementById("reset").addEventListener("click",function(){
-  goHome(); clearSel();
+  goHome(); if (window.resetFilters) resetFilters(); else clearSel();
 });
 window.addEventListener("resize",setVB);
-document.getElementById("clear").addEventListener("click",clearSel);
+document.getElementById("clear").addEventListener("click",function(){ if (window.resetFilters) resetFilters(); else clearSel(); });
 
 var stage = document.getElementById("stage");
+var downNode = null, lastTap = 0;
 var pointers = new Map(), moved = 0, pinchDist = 0, lastMid = null;
 stage.addEventListener("pointerdown",function(e){
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   moved = 0;
+  var nd = e.target.closest ? e.target.closest(".node") : null;
+  downNode = (pointers.size===1 && nd) ? nd.dataset.id : null;
   try{ stage.setPointerCapture(e.pointerId); }catch(err){}
 });
 stage.addEventListener("pointermove",function(e){
@@ -598,7 +612,14 @@ function endPointer(e){
   if (pointers.size<2){ pinchDist=0; lastMid=null; }
   setTimeout(function(){ moved=0; }, 60);
 }
-stage.addEventListener("pointerup",endPointer);
+stage.addEventListener("pointerup",function(e){
+  /* pointer capture steals the click, so detect a tap on a bubble here */
+  if (downNode && pointers.size===1 && moved<=8){
+    var id = downNode; downNode = null; lastTap = Date.now();
+    select(id);
+  }
+  endPointer(e);
+});
 stage.addEventListener("pointercancel",endPointer);
 stage.addEventListener("wheel",function(e){
   if (!(e.ctrlKey||e.metaKey)) return;   /* plain scroll moves the page */
@@ -608,7 +629,7 @@ stage.addEventListener("wheel",function(e){
   var cy = vb.y + (e.clientY-r.top)/r.height*vb.h;
   zoom(e.deltaY<0 ? .88 : 1.14, cx, cy);
 },{passive:false});
-svg.addEventListener("click",function(){ if (moved<=8) clearSel(); });
+svg.addEventListener("click",function(){ if (moved<=8 && Date.now()-lastTap>400) clearSel(); });
 
 /* ---- selection + detail panel ---- */
 function neighbours(id){
@@ -668,8 +689,7 @@ function bindGoto(root){
   root.querySelectorAll("[data-goto]").forEach(function(b){
     b.addEventListener("click",function(){
       var id = b.getAttribute("data-goto");
-      select(id);
-      flyTo(id, nodes.get(id).kind==="dust" ? 900 : 1250);
+      select(id);            /* highlight only: the view never moves on its own */
     });
   });
 }
@@ -776,10 +796,8 @@ function highlightSet(ids, primary){
     e.classList.toggle("reveal", hot);
   });
 }
-function doSearch(){
-  var raw = searchInput.value.trim();
+function findHits(raw){
   var q = raw.toLowerCase();
-  if (!q){ searchMsg.style.display="none"; clearSel(); return; }
   var tokens = q.replace(/&/g," ").split(/\s+/).filter(function(t){ return t && t!=="and"; });
   function wordStart(h,t){
     var i = -1;
@@ -804,21 +822,94 @@ function doSearch(){
     else if (tokens.every(function(t){ return lab.indexOf(t)>-1; })) score = 60;
     hits.push({n:n,score:score});
   });
+  hits.sort(function(a,b){ return b.score-a.score; });
+  return hits;
+}
+var resultsBox = document.getElementById("results");
+function showResults(earths){
+  resultsBox.innerHTML = "";
+  if (!earths.length){ resultsBox.style.display="none"; return; }
+  var lbl = document.createElement("span"); lbl.className="rl"; lbl.textContent="Appears on:";
+  resultsBox.appendChild(lbl);
+  earths.forEach(function(n){
+    var b = document.createElement("button"); b.type="button"; b.className="rchip";
+    b.textContent = (n.kind==="core"||n.kind==="centre"||n.kind==="doom") ? n.label+" "+(n.sub||"") : n.label+(n.sub ? " "+n.sub : "");
+    b.style.borderColor = n.color;
+    b.addEventListener("click",function(){ select(n.id); });
+    resultsBox.appendChild(b);
+  });
+  resultsBox.style.display="flex";
+}
+function doSearch(){
+  var raw = searchInput.value.trim();
+  if (!raw){ resetFilters(); return; }
+  var hits = findHits(raw);
   if (!hits.length){
-    clearSel();
+    clearSel(); showResults([]);
     searchMsg.textContent = "No Earth matches “"+raw+"” — try a number like 838, or a name like Miles, Blade, Logan.";
     searchMsg.style.display="block";
     return;
   }
-  hits.sort(function(a,b){ return b.score-a.score; });
   highlightSet(hits.map(function(h){ return h.n.id; }), hits[0].n.id);
-  searchMsg.textContent = hits.length===1
-    ? "1 match highlighted on the map (view unchanged)."
-    : hits.length+" matches highlighted on the map (view unchanged) — the panel below shows the top one.";
+  var earths = hits.map(function(h){ return h.n; }).filter(function(n){ return n.kind!=="hub"; });
+  showResults(earths);
+  searchMsg.textContent = earths.length+(earths.length===1?" Earth":" Earths")+" match — highlighted on the map (view unchanged). Tap one below for details.";
   searchMsg.style.display="block";
 }
+function resetFilters(){
+  searchInput.value=""; charSel.value="";
+  searchMsg.style.display="none"; showResults([]); clearSel();
+}
+
+/* ---- character dropdown ---- */
+var CHARS = [
+ ["Ant-Man (Scott Lang)","scott lang"],["America Chavez","america chavez"],["Beast (Hank McCoy)","hank mccoy"],
+ ["Ben Grimm / The Thing","ben grimm"],["Black Panther (T'Challa)","t'challa"],["Black Widow (Natasha Romanoff)","black widow"],
+ ["Blade","blade"],["Bucky Barnes / Winter Soldier","bucky"],["Cable","cable"],["Captain America (Steve Rogers)","steve rogers"],
+ ["Captain Carter (Peggy Carter)","peggy carter"],["Captain Marvel (Carol Danvers)","carol danvers"],["Carnage","carnage"],
+ ["Colossus","colossus"],["Cyclops","cyclops"],["Daredevil (Matt Murdock)","daredevil"],["Deadpool (Wade Wilson)","deadpool"],
+ ["Doc Ock (Otto Octavius)","doc ock"],["Doctor Doom","doctor doom"],["Doctor Strange","doctor strange"],["Domino","domino"],
+ ["Drax","drax"],["Electro","electro"],["Elektra","elektra"],["Falcon (Sam Wilson)","sam wilson"],["Galactus","galactus"],
+ ["Gambit","gambit"],["Gamora","gamora"],["Green Goblin (Norman Osborn)","green goblin"],["Groot","groot"],["Gwen Stacy","gwen stacy"],
+ ["Hank Pym","hank pym"],["Hawkeye (Clint Barton)","hawkeye"],["He Who Remains","he who remains"],["Hope van Dyne (Wasp)","hope van dyne"],
+ ["Hulk (Bruce Banner)","bruce banner"],["Iron Man (Tony Stark)","tony stark"],["Jane Foster","jane foster"],["Jean Grey","jean grey"],
+ ["Johnny Storm (Human Torch)","johnny storm"],["Juggernaut","juggernaut"],["Kahhori","kahhori"],["Kamala Khan (Ms. Marvel)","kamala khan"],
+ ["Kang","kang"],["Killmonger","killmonger"],["Kingpin (Wilson Fisk)","kingpin"],["Kraven","kraven"],["Lizard (Curt Connors)","curt connors"],
+ ["Loki","loki"],["Madame Web","madame web"],["Magneto","magneto"],["Mary Jane Watson","mary jane"],["Miguel O'Hara (Spider-Man 2099)","miguel"],
+ ["Miles Morales","miles morales"],["Miss Minutes","miss minutes"],["Mobius","mobius"],["Monica Rambeau","monica rambeau"],
+ ["Moon Knight","moon knight"],["Morbius","morbius"],["Mysterio","mysterio"],["Mystique","mystique"],["Nebula","nebula"],
+ ["Negasonic Teenage Warhead","negasonic"],["Nick Fury","nick fury"],["Okoye","okoye"],["Pavitr Prabhakar (Spider-Man India)","pavitr"],
+ ["Peni Parker","peni parker"],["Peter B. Parker","peter b"],["Peter Parker (Spider-Man)","peter parker"],["Professor X","professor x"],
+ ["Prowler","prowler"],["Ravonna Renslayer","renslayer"],["Reed Richards (Mr. Fantastic)","reed richards"],["Rhodey (War Machine)","war machine"],
+ ["Rocket","rocket"],["Rogue","rogue"],["Sandman","sandman"],["Scarlet Witch (Wanda Maximoff)","wanda maximoff"],["Shang-Chi","shang-chi"],
+ ["She-Hulk","she-hulk"],["Shuri","shuri"],["Silver Surfer","silver surfer"],["Spider-Ham","spider-ham"],["Spider-Man (any version)","spider-man"],
+ ["Spider-Man Noir","spider-man noir"],["Star-Lord (Peter Quill)","star-lord"],["Storm (Ororo Munroe)","ororo munroe"],
+ ["Sue Storm (Invisible Woman)","sue storm"],["Sylvie","sylvie"],["Thanos","thanos"],["Thor","thor"],["Ultron","ultron"],
+ ["Venom (Eddie Brock)","venom"],["Vision","vision"],["The Watcher","watcher"],["Wolverine (Logan)","wolverine"],["Wong","wong"],
+ ["Yelena Belova","yelena"],["Yondu","yondu"]
+];
+var charSel = document.getElementById("charFilter");
+(function(){
+  charSel.innerHTML = "";
+  var first = document.createElement("option"); first.value=""; first.textContent="Filter by character…";
+  charSel.appendChild(first);
+  CHARS.forEach(function(c){
+    var cnt = findHits(c[1]).filter(function(h){ return h.n.kind!=="hub"; }).length;
+    if (!cnt) return;
+    var o = document.createElement("option"); o.value=c[1];
+    o.textContent = c[0]+" — "+cnt+(cnt===1?" Earth":" Earths");
+    charSel.appendChild(o);
+  });
+})();
+charSel.addEventListener("change",function(){
+  if (!charSel.value){ resetFilters(); return; }
+  searchInput.value = charSel.value;
+  doSearch();
+});
+
 var searchTimer = null;
 searchInput.addEventListener("input",function(){
+  charSel.value = "";
   clearTimeout(searchTimer);
   searchTimer = setTimeout(doSearch, 350);
 });
