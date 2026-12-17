@@ -477,7 +477,7 @@ Object.keys(PHOTOS).forEach(function(id){
 
 /* ---- viewBox pan / zoom / pinch ---- */
 /* full map bounds incl. node pills, with padding */
-var HOME = {x:100,y:110,w:2400,h:1480};
+var HOME = {x:-30,y:110,w:2560,h:1480};
 var vb = {x:HOME.x,y:HOME.y,w:HOME.w,h:HOME.h};
 var zoomlvl = document.getElementById("zoomlvl");
 var hint = document.getElementById("hint");
@@ -700,27 +700,122 @@ nodes.forEach(function(n){
   o.value = (n.label+" "+n.sub).trim();
   datalist.appendChild(o);
 });
+/* extra search words: characters who appear in an Earth but aren't named in its description */
+var SEARCH_TAGS = {
+  doomsday: "avengers doomsday doctor doom victor von doom robert downey jr incursion",
+  e616: "tony stark iron man steve rogers captain america chris evans thor odin frigga bruce banner hulk natasha romanoff black widow clint barton hawkeye peter parker spider-man tom holland stephen strange doctor strange benedict cumberbatch wong t'challa black panther shuri okoye nakia scott lang ant-man hope van dyne wasp carol danvers captain marvel sam wilson falcon bucky barnes winter soldier wanda maximoff scarlet witch vision rhodey war machine james rhodes nick fury maria hill loki thanos star-lord peter quill gamora drax rocket groot nebula mantis kamala khan ms marvel jennifer walters she-hulk moon knight marc spector shang-chi kate bishop yelena belova matt murdock daredevil wilson fisk kingpin echo maya lopez ross thunderbolts agatha harkness deadpool wade wilson ultron mysterio quentin beck mordo sylvie mobius kang",
+  e828: "reed richards mr fantastic sue storm invisible woman johnny storm human torch ben grimm thing franklin richards herbie h.e.r.b.i.e galactus silver surfer shalla-bal pedro pascal vanessa kirby joseph quinn ebon moss-bachrach fantastic four doctor doom victor von doom",
+  e10005: "professor x charles xavier magneto erik lehnsherr wolverine logan hugh jackman patrick stewart ian mckellen deadpool wade wilson ryan reynolds cyclops scott summers storm ororo munroe jean grey rogue beast hank mccoy nightcrawler mystique colossus x-men negasonic teenage warhead yukio",
+  doom: "doctor doom victor von doom latveria robert downey jr secret wars",
+  loki: "loki tom hiddleston sylvie mobius owen wilson ravonna renslayer miss minutes he who remains kang victor timely hunter b-15 ouroboros tva",
+  mcu: "doctor strange stephen strange america chavez multiverse of madness illuminati",
+  legacy: "spider-man tobey maguire andrew garfield blade daredevil elektra fantastic four venom void",
+  xmen: "wolverine logan professor x charles xavier magneto deadpool cable bishop kitty pryde days of future past",
+  animated: "spider-man miles morales gwen stacy peter b parker miguel ohara pavitr prabhakar peni parker spider-ham noir x-men 97 cyclops jean grey wolverine storm rogue gambit beast jubilee morph magneto",
+  whatif: "watcher uatu captain carter peggy carter t'challa star-lord thor jane foster killmonger tony stark ultron nebula kahhori",
+  rules: "variant anchor incursion tva loki sylvie wolverine",
+  tva: "loki mobius sylvie variant timeline",
+  e617: "doctor strange stephen strange defender strange america chavez shuma-gorath book of vishanti",
+  e838: "professor x charles xavier patrick stewart captain carter peggy carter hayley atwell captain marvel maria rambeau lashana lynch black bolt anson mount mr fantastic reed richards john krasinski baron mordo chiwetel ejiofor christine palmer rachel mcadams wanda maximoff scarlet witch doctor strange stephen strange",
+  e1127: "timeline incursion x-men",
+  e833: "mysterio quentin beck jake gyllenhaal elementals spider-man peter parker",
+  ebinary: "monica rambeau maria rambeau binary photon carol danvers captain marvel beast hank mccoy kelsey grammer the marvels kamala khan",
+  edark: "doctor strange stephen strange darkhold sinister strange wanda maximoff scarlet witch",
+  eutopia: "america chavez miss america utopian parallel",
+  e96283: "spider-man peter parker tobey maguire mary jane watson kirsten dunst green goblin norman osborn willem dafoe doc ock otto octavius alfred molina sandman flint marko thomas haden church harry osborn aunt may j jonah jameson venom eddie brock topher grace sam raimi",
+  e120703: "spider-man peter parker andrew garfield gwen stacy emma stone lizard curt connors rhys ifans electro max dillon jamie foxx harry osborn dane dehaan aunt may uncle ben",
+  e688: "venom eddie brock tom hardy carnage cletus kasady woody harrelson morbius michael morbius jared leto madame web dakota johnson kraven aaron taylor-johnson symbiote knull",
+  e121698: "reed richards mr fantastic ioan gruffudd sue storm invisible woman jessica alba johnny storm human torch chris evans ben grimm thing michael chiklis doctor doom victor von doom julian mcmahon silver surfer galactus fantastic four",
+  e701306: "daredevil matt murdock ben affleck elektra natchios jennifer garner kingpin wilson fisk michael clarke duncan bullseye colin farrell",
+  e26320: "blade wesley snipes whistler kris kristofferson deacon frost vampire",
+  e41578: "wolverine logan professor x charles xavier magneto sentinels bolivar trask mystique storm kitty pryde bishop iceman colossus blink warpath sunspot x-men",
+  e17315: "wolverine logan hugh jackman x-23 laura kinney dafne keen professor x charles xavier caliban donald pierce transigen",
+  e41633: "deadpool wade wilson ryan reynolds vanessa cable nathan summers josh brolin domino zazie beetz colossus negasonic teenage warhead yukio juggernaut firefist russell peter x-force",
+  e18315: "deadpool wade wilson weapon xi",
+  e66250: "cable nathan summers josh brolin deadpool domino",
+  e92131: "cyclops scott summers jean grey wolverine logan storm rogue gambit beast hank mccoy jubilee morph bishop magneto professor x charles xavier mister sinister madelyne pryor cable apocalypse forge sentinels",
+  e1610: "miles morales spider-man peter parker wilson fisk kingpin olivia octavius doc ock prowler aaron davis jefferson davis rio morales scorpion tombstone green goblin the spot jonathan ohnn",
+  e65: "gwen stacy spider-woman ghost-spider george stacy spider-gwen",
+  e616b: "peter b parker spider-man mary jane",
+  e42: "miles morales prowler aaron davis spider-man",
+  e928: "miguel ohara spider-man 2099 lyla spider-society jessica drew",
+  e50101: "pavitr prabhakar spider-man india mumbattan",
+  e90214: "spider-man noir peter parker nicolas cage",
+  e14512: "peni parker sp//dr spider-man",
+  e8311: "spider-ham peter porker spider-man",
+  e82111: "peggy carter steve rogers captain america hydra stomper captain carter hayley atwell bucky barnes red skull johann schmidt arnim zola howard stark heinz kruger",
+  e21818: "t'challa black panther star-lord peter quill chadwick boseman yondu ravagers korath the collector tanleer",
+  e51825: "nick fury hank pym tony stark iron man natasha romanoff black widow avengers",
+  e91233: "doctor strange stephen strange strange supreme christine palmer watcher wong steve rogers captain america",
+  e89521: "zombie zombies quantum virus hope van dyne bucky barnes okoye scott lang kurt steve rogers captain america",
+  e32938: "killmonger erik stevens tony stark iron man t'challa black panther wakanda rhodey james rhodes nakia ayo ross",
+  e72124: "thor jane foster darcy lewis loki odin frigga party thor",
+  e29929: "ultron vision hawkeye clint barton black widow natasha romanoff steve rogers captain america thor hulk tony stark watcher infinity stones",
+  e625: "nebula nova corps xandar karen gillan",
+  e43166: "kahhori tesseract",
+  rvariant: "loki sylvie spider-man peter parker variant",
+  ranchor: "wolverine logan anchor being",
+  rincursion: "doctor strange doctor doom incursion",
+  rtva: "time variance authority loki mobius sylvie miss minutes ravonna renslayer he who remains kang the conqueror hunter b-15 ouroboros",
+  r199999: "avengers earth-616 mcu"
+};
+function highlightSet(ids, primary){
+  select(primary);                       /* fills the detail panel, no camera move */
+  var set = new Set(ids);
+  nodeEls.forEach(function(g,nid){
+    g.classList.toggle("dim", !set.has(nid));
+    g.classList.toggle("hot", set.has(nid));
+    g.classList.toggle("reveal", set.has(nid));
+  });
+  edgeEls.forEach(function(e){
+    var A = nodes.get(e.dataset.a), B = nodes.get(e.dataset.b);
+    var ia = set.has(e.dataset.a), ib = set.has(e.dataset.b);
+    var hot = (ia && ib) || (ia && !leafy(B)) || (ib && !leafy(A));
+    e.classList.toggle("dim", !hot);
+    e.classList.toggle("hot", hot);
+    e.classList.toggle("reveal", hot);
+  });
+}
 function doSearch(){
-  var q = searchInput.value.trim().toLowerCase();
+  var raw = searchInput.value.trim();
+  var q = raw.toLowerCase();
   if (!q){ searchMsg.style.display="none"; clearSel(); return; }
-  var best = null, bestScore = -1;
+  var tokens = q.replace(/&/g," ").split(/\s+/).filter(function(t){ return t && t!=="and"; });
+  function wordStart(h,t){
+    var i = -1;
+    while ((i = h.indexOf(t,i+1)) > -1){
+      if (i===0 || !/[a-z0-9]/.test(h.charAt(i-1))) return true;   /* match only at the start of a word */
+    }
+    return false;
+  }
+  var hits = [];
   nodes.forEach(function(n){
-    var hay = (n.label+" "+n.sub+" "+n.desc+" "+n.branch).toLowerCase();
-    var score = -1;
+    var lab = (n.label+" "+n.sub).toLowerCase();
+    var hay = (lab+" "+n.desc+" "+n.branch+" "+(SEARCH_TAGS[n.id]||"")).toLowerCase();
+    var hayJoined = hay.replace(/[-'’.\/]/g,"");          /* so "spiderman" finds "spider-man" */
+    var all = tokens.every(function(t){
+      var tj = t.replace(/[-'’.\/]/g,"");
+      return wordStart(hay,t) || wordStart(hayJoined,tj);
+    });
+    if (!all) return;
+    var score = 30;
     if (n.label.toLowerCase()===q) score = 100;
     else if (n.label.toLowerCase().indexOf(q)===0) score = 80;
-    else if ((n.label+" "+n.sub).toLowerCase().indexOf(q)>-1) score = 60;
-    else if (hay.indexOf(q)>-1) score = 30;
-    if (score>bestScore){ bestScore=score; best=n; }
+    else if (tokens.every(function(t){ return lab.indexOf(t)>-1; })) score = 60;
+    hits.push({n:n,score:score});
   });
-  if (best && bestScore>0){
-    searchMsg.style.display="none";
-    select(best.id);
-    flyTo(best.id, best.kind==="dust" ? 900 : 1250);
-  } else {
-    searchMsg.textContent = "No Earth matches “"+searchInput.value.trim()+"” — try a number like 838, or a name like Miles, Blade, Logan.";
+  if (!hits.length){
+    clearSel();
+    searchMsg.textContent = "No Earth matches “"+raw+"” — try a number like 838, or a name like Miles, Blade, Logan.";
     searchMsg.style.display="block";
+    return;
   }
+  hits.sort(function(a,b){ return b.score-a.score; });
+  highlightSet(hits.map(function(h){ return h.n.id; }), hits[0].n.id);
+  searchMsg.textContent = hits.length===1
+    ? "1 match highlighted on the map (view unchanged)."
+    : hits.length+" matches highlighted on the map (view unchanged) — the panel below shows the top one.";
+  searchMsg.style.display="block";
 }
 var searchTimer = null;
 searchInput.addEventListener("input",function(){
