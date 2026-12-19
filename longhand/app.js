@@ -291,9 +291,8 @@ function drawPoints(){
   const x=o.getContext('2d');x.clearRect(0,0,o.width,o.height);
   if(freeMode!=='points'||!freePoints.length)return;
   x.strokeStyle='#c2571b';x.lineWidth=3;x.lineJoin='round';x.setLineDash([8,6]);
-  x.beginPath();
-  freePoints.forEach((pt,i)=>i?x.lineTo(pt.x*o.width,pt.y*o.height):x.moveTo(pt.x*o.width,pt.y*o.height));
-  if(freePoints.length>2)x.closePath();
+  if(freePoints.length>2)smoothClosedPath(x,freePoints.map(pt=>({x:pt.x*o.width,y:pt.y*o.height})));
+  else{x.beginPath();freePoints.forEach((pt,i)=>i?x.lineTo(pt.x*o.width,pt.y*o.height):x.moveTo(pt.x*o.width,pt.y*o.height));}
   x.stroke();x.setLineDash([]);
   if(freePoints.length>2){x.fillStyle='rgba(194,87,27,.12)';x.fill();}
   freePoints.forEach((pt,i)=>{
@@ -316,15 +315,30 @@ $('freeClose').onclick=()=>{
   if(freePoints.length<3){alert('Tap at least 3 points around the subject first.');return;}
   freePath=[...freePoints];applyFreePolygon();freePoints=[];drawPoints();
 };
+
+/* auto-shape: turn tapped points into a smooth organic curve (Catmull-Rom) */
+function smoothClosedPath(ctx,pts){
+  const n=pts.length;ctx.beginPath();
+  if(n<3){pts.forEach((pt,i)=>i?ctx.lineTo(pt.x,pt.y):ctx.moveTo(pt.x,pt.y));ctx.closePath();return;}
+  ctx.moveTo((pts[0].x+pts[n-1].x)/2,(pts[0].y+pts[n-1].y)/2);
+  for(let i=0;i<n;i++){
+    const p0=pts[(i-1+n)%n],p1=pts[i],p2=pts[(i+1)%n],p3=pts[(i+2)%n];
+    ctx.bezierCurveTo(
+      p1.x+(p2.x-p0.x)/6,p1.y+(p2.y-p0.y)/6,
+      p2.x-(p3.x-p1.x)/6,p2.y-(p3.y-p1.y)/6,
+      (p1.x+p2.x)/2,(p1.y+p2.y)/2);
+  }
+  ctx.closePath();
+}
 function applyFreePolygon(){
   freeSnapshot();
   const c=$('freeCanvas'),x=c.getContext('2d');
   const mask=document.createElement('canvas');mask.width=c.width;mask.height=c.height;
   const mx=mask.getContext('2d');
-  const f=Math.max(6,Math.round(Math.min(c.width,c.height)*0.012));
-  mx.filter=`blur(${f}px)`;mx.fillStyle='#fff';mx.beginPath();
-  freePath.forEach((pt,i)=>i?mx.lineTo(pt.x*c.width,pt.y*c.height):mx.moveTo(pt.x*c.width,pt.y*c.height));
-  mx.closePath();mx.fill();
+  const f=Math.max(10,Math.round(Math.min(c.width,c.height)*0.02));
+  mx.filter=`blur(${f}px)`;mx.fillStyle='#fff';
+  smoothClosedPath(mx,freePath.map(pt=>({x:pt.x*c.width,y:pt.y*c.height})));
+  mx.fill();
   x.globalCompositeOperation='destination-in';x.drawImage(mask,0,0);
   x.globalCompositeOperation='source-over';
 }
@@ -377,7 +391,7 @@ function applyFreePolygon(){
     const c=$('freeCanvas'),x=c.getContext('2d');
     const mask=document.createElement('canvas');mask.width=c.width;mask.height=c.height;
     const mx=mask.getContext('2d');
-    const f=Math.max(6,Math.round(Math.min(c.width,c.height)*0.012));
+    const f=Math.max(10,Math.round(Math.min(c.width,c.height)*0.02));
     mx.filter=`blur(${f}px)`;mx.fillStyle='#fff';mx.beginPath();
     freePath.forEach((pt,i)=>i?mx.lineTo(pt.x*c.width,pt.y*c.height):mx.moveTo(pt.x*c.width,pt.y*c.height));
     mx.closePath();mx.fill();
