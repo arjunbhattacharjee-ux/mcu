@@ -73,11 +73,13 @@ function render(){
   state.photos.forEach((p,i)=>{
     const d=document.createElement('div'); d.className='polaroid';
     d.innerHTML=`<img src="${p.url}" alt=""><img class="tape" src="${artSrc(`shared/washi-${i+1}.png`)}" alt="">`;
+    const im=d.querySelector('img'); im.onload=()=>{d.style.aspectRatio=im.naturalWidth+'/'+im.naturalHeight;};
     col.appendChild(d);
   });
   const strip=$('insidePhotos'); strip.innerHTML='';
-  state.photos.forEach(p=>{const d=document.createElement('div');d.className='mini';d.innerHTML=`<img src="${p.url}" alt="">`;strip.appendChild(d);});
-  $('dividerImg').style.bottom = state.photos.length ? '19%' : '8%';
+  state.photos.forEach(p=>{const d=document.createElement('div');d.className='mini';d.innerHTML=`<img src="${p.url}" alt="">`;
+    const im=d.querySelector('img'); im.onload=()=>{d.style.aspectRatio=im.naturalWidth+'/'+im.naturalHeight;}; strip.appendChild(d);});
+  $('dividerImg').style.bottom = state.photos.length ? '23.5%' : '8%';
 
   // handwriting
   const w=card.clientWidth||520, size=+$('hwSize').value/100, slant=+$('hwSlant').value;
@@ -85,7 +87,9 @@ function render(){
   for(const el of [$('frontTitle'),$('insideText')]){
     el.style.fontFamily=font; el.style.color=ink; el.style.letterSpacing=spacing+'px';
   }
-  $('frontTitle').style.fontSize=(w*0.105*size)+'px';
+  let titleSize=w*0.105*size;
+  $('frontTitle').style.fontSize=titleSize+'px';
+  while($('frontTitle').scrollWidth>w*0.86&&titleSize>18){titleSize-=2;$('frontTitle').style.fontSize=titleSize+'px';}
   $('frontTitle').style.transform=`rotate(-2deg) skewX(${-slant}deg)`;
   const recipient=$('recipient').value.trim(), sender=$('sender').value.trim();
   const msg=$('message').value.trim()||'Your message will appear here, written by hand…';
@@ -93,7 +97,8 @@ function render(){
     const rot=seeded(ln+i)*wobble*0.35, dy=seeded(i+ln)*wobble*0.6;
     return `<span style="display:block;transform:rotate(${rot}deg) translateY(${dy}px)">${escapeHtml(ln)||'&nbsp;'}</span>`;
   }).join('');
-  $('insideText').style.fontSize=(w*0.056*size)+'px';
+  const msgLen=msg.length, msgScale=msgLen>380?0.72:msgLen>220?0.85:1;
+  $('insideText').style.fontSize=(w*0.056*size*msgScale)+'px';
   $('insideText').style.transform=`skewX(${-slant}deg)`;
   $('insideText').innerHTML=
     (recipient?`<div class="greet">Dear ${escapeHtml(recipient)},</div>`:'')+
@@ -296,24 +301,38 @@ async function exportCard(){
     const heroW=state.photos.length?820:1180, heroH=heroW*hero.height/hero.width;
     ctx.drawImage(hero,(W-heroW)/2,90,heroW,heroH);
     ctx.fillStyle=ink;ctx.textAlign='center';
-    ctx.font=`700 ${Math.round(150*size)}px ${fontName}`;
+    let titlePx=Math.round(150*size);
+    ctx.font=`700 ${titlePx}px ${fontName}`;
+    while(ctx.measureText(THEMES[t].title).width>1300&&titlePx>60){titlePx-=6;ctx.font=`700 ${titlePx}px ${fontName}`;}
     const titleY=state.photos.length?900:1420;
     ctx.save();ctx.translate(W/2,titleY);ctx.rotate(-0.035);
     ctx.fillText(THEMES[t].title,0,0);ctx.restore();
     if(state.photos.length){
-      const layouts={1:[[405,1050,690,880,-0.026]],
-        2:[[80,1120,660,760,-0.052],[760,1030,660,760,0.044]],
-        3:[[50,1080,620,700,-0.07],[830,1000,620,700,0.052],[440,1400,620,640,-0.026]]};
-      const washi=await loadImage(artSrc('shared/washi-1.png'));
-      layouts[state.photos.length].forEach(([x,y,w,h,rot],i)=>{
+      const boxes={1:[[360,1020,780,920,-0.026]],
+        2:[[70,1080,680,860,-0.052],[750,990,680,860,0.044]],
+        3:[[40,1040,640,780,-0.07],[820,960,640,780,0.052],[430,1380,640,700,-0.026]]};
+      const washiRaw=await loadImage(artSrc('shared/washi-1.png'));
+      const tapeTint={christmas:'#2e7d4f',eid:'#c9a227',thanks:'#8aa87a',plain:'#9a9a9a'}[t];
+      let washi=washiRaw;
+      if(tapeTint){
+        const tc=document.createElement('canvas');tc.width=washiRaw.width;tc.height=washiRaw.height;
+        const tx=tc.getContext('2d');tx.drawImage(washiRaw,0,0);
+        tx.globalCompositeOperation='source-atop';tx.globalAlpha=0.55;tx.fillStyle=tapeTint;
+        tx.fillRect(0,0,tc.width,tc.height);washi=tc;
+      }
+      boxes[state.photos.length].forEach(([bx,by,bw,bh,rot],i)=>{
+        const img=photoImgs[i],mat=24;
+        const sc=Math.min((bw-mat*2)/img.width,(bh-mat*2)/img.height);
+        const w=img.width*sc+mat*2,h=img.height*sc+mat*2;
+        const x=bx+(bw-w)/2,y=by+(bh-h)/2;
         ctx.save();ctx.translate(x+w/2,y+h/2);ctx.rotate(rot);
         ctx.shadowColor='rgba(60,45,25,.25)';ctx.shadowBlur=40;ctx.shadowOffsetY=18;
-        ctx.fillStyle='#fff';roundRect(ctx,-w/2,-h/2,w,h,28);ctx.fill();
+        ctx.fillStyle='#fff';roundRect(ctx,-w/2,-h/2,w,h,26);ctx.fill();
         ctx.shadowColor='transparent';
-        ctx.fillStyle='#faf6ef';roundRect(ctx,-w/2+22,-h/2+22,w-44,h-44,20);ctx.fill();
-        ctx.save();roundRect(ctx,-w/2+22,-h/2+22,w-44,h-44,20);ctx.clip();
-        drawContain(ctx,photoImgs[i],-w/2+22,-h/2+22,w-44,h-44);ctx.restore();
-        ctx.drawImage(washi,-w*0.21,-h/2-30,w*0.42,w*0.42*220/900);
+        ctx.save();roundRect(ctx,-w/2+mat,-h/2+mat,w-mat*2,h-mat*2,16);ctx.clip();
+        ctx.drawImage(img,-w/2+mat,-h/2+mat,w-mat*2,h-mat*2);ctx.restore();
+        ctx.globalAlpha=0.92;
+        ctx.drawImage(washi,-w*0.21,-h/2-28,w*0.42,w*0.42*220/900);
         ctx.restore();
       });
     }else if(t!=='plain'){
@@ -329,7 +348,8 @@ async function exportCard(){
       ctx.save();ctx.translate(x,y);ctx.scale(sx,sy);ctx.drawImage(corner,0,0,cs,cs);ctx.restore();
     }
     ctx.fillStyle=ink;ctx.textAlign='left';
-    const fs=Math.round(88*size);ctx.font=`600 ${fs}px ${fontName}`;
+    const msgText=$('message').value.trim();
+    const fs=Math.round(88*size*(msgText.length>380?0.72:msgText.length>220?0.85:1));ctx.font=`600 ${fs}px ${fontName}`;
     let y=330;const x=210,maxW=W-420,lh=fs*1.42,wobble=+$('hwWobble').value;
     const recipient=$('recipient').value.trim(),sender=$('sender').value.trim();
     const drawLine=(ln,align='left')=>{
@@ -343,17 +363,22 @@ async function exportCard(){
     for(const ln of wrapText(ctx,$('message').value.trim()||'Your message here…',maxW))drawLine(ln);
     if(sender){y+=lh*0.4;drawLine(`— ${sender}`,'right');}
     const divider=await loadImage(artSrc(`${t}/divider.png`));
-    ctx.drawImage(divider,300,state.photos.length?1580:1880,900,72);
+    ctx.drawImage(divider,300,state.photos.length?1540:1880,900,72);
     if(state.photos.length){
-      const pw=state.photos.length===1?560:400,ph=320,gap=36,total=state.photos.length*pw+(state.photos.length-1)*gap;
-      let px=(W-total)/2;
-      for(const img of photoImgs){
+      const mat=16,maxH=370,gap=40;
+      const frames=photoImgs.map(img=>{
+        const sc=Math.min(maxH/img.height,560/img.width);
+        return {img,w:img.width*sc+mat*2,h:img.height*sc+mat*2};
+      });
+      const total=frames.reduce((a,f)=>a+f.w,0)+gap*(frames.length-1);
+      let px=(W-total)/2;const baseY=2030;
+      for(const f of frames){
+        const py=baseY-f.h;
         ctx.save();ctx.shadowColor='rgba(60,45,25,.2)';ctx.shadowBlur=26;ctx.shadowOffsetY=12;
-        ctx.fillStyle='#fff';roundRect(ctx,px,1690,pw,ph,24);ctx.fill();ctx.restore();
-        ctx.fillStyle='#faf6ef';roundRect(ctx,px+16,1706,pw-32,ph-32,16);ctx.fill();
-        ctx.save();roundRect(ctx,px+16,1706,pw-32,ph-32,16);ctx.clip();
-        drawContain(ctx,img,px+16,1706,pw-32,ph-32);ctx.restore();
-        px+=pw+gap;
+        ctx.fillStyle='#fff';roundRect(ctx,px,py,f.w,f.h,24);ctx.fill();ctx.restore();
+        ctx.save();roundRect(ctx,px+mat,py+mat,f.w-mat*2,f.h-mat*2,14);ctx.clip();
+        ctx.drawImage(f.img,px+mat,py+mat,f.w-mat*2,f.h-mat*2);ctx.restore();
+        px+=f.w+gap;
       }
     }
     const insideJpeg=await canvasJpeg(cv);
