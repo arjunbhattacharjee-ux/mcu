@@ -82,3 +82,16 @@ textarea{line-height:1.5;resize:vertical}.full{margin-top:12px}
 .stage-note{color:var(--muted);font-size:13px;text-align:center;max-width:520px}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:22px;border-top:1px solid var(--line)}
 @media(max-width:900px){.layout{grid-template-columns:1fr}.stage{position:static;order:-1}.front-title{font-size:42px}}
+
+.layout-row{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13.5px;color:var(--muted)}
+.layout-btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-size:13.5px;cursor:pointer}
+.layout-btn.active{background:var(--accent2);border-color:var(--accent2);color:#fff}
+.card.photo-first.has-photos .hero{width:33%;top:2%;left:auto;right:3.5%;transform:none;max-height:24%}
+.card.photo-first.has-photos .front-title{top:7%;left:7%;right:38%;text-align:left}
+.card.photo-first .collage{height:64%;bottom:5%}
+.card.photo-first .collage.count-1 .polaroid{width:80%;left:10%;bottom:4%}
+.card.photo-first .collage.count-2 .polaroid:nth-child(1){width:74%;left:4%;bottom:16%}
+.card.photo-first .collage.count-2 .polaroid:nth-child(2){width:44%;right:3%;bottom:0;z-index:2}
+.card.photo-first .collage.count-3 .polaroid:nth-child(1){width:70%;left:7%;bottom:26%}
+.card.photo-first .collage.count-3 .polaroid:nth-child(2){width:42%;left:2%;bottom:0;z-index:2}
+.card.photo-first .collage.count-3 .polaroid:nth-child(3){width:42%;right:2%;bottom:6%;z-index:2}

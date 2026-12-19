@@ -232,9 +232,8 @@ def paper_noise(cv,seed,alpha=7):
 def front_bg(theme):
     t=THEMES[theme]; cv=Cv(1500,2100,grad=t['grad']); rng=random.Random(hash(theme)%9999)
     # soft central glow / panel leaving room for hero + photo
-    glow=C('#ffffff',46 if theme not in ('eid','christmas') else 28)
-    cv.rrect([130,210,1370,1890],110,fill=glow)
-    cv.rrect([190,270,1310,1830],90,fill=C('#ffffff',28 if theme not in ('eid','christmas') else 18))
+    glow=C('#ffffff',34 if theme not in ('eid','christmas') else 20)
+    cv.ellipse([-350,180,1850,1920],fill=glow)
     if theme=='birthday':
         confetti(cv,rng,150,(40,40,1460,2060),t['cols'],alpha=120,smin=12,smax=34)
     elif theme=='eid':
@@ -342,7 +341,10 @@ def hero(theme):
         for ang in (25,120,215,320):
             x=cx+R*math.cos(math.radians(ang)); y=cy+R*math.sin(math.radians(ang)); holly(cv,x,y,95,C('#2d6a4f'),C('#c0392b'))
         bow(cv,600,905,150,C('#c0392b'),C('#922b21'))
-        snowflake(cv,600,540,95,C('#d4af37',210),w=10)
+        cv.line([(600,215),(600,400)],7,fill=C('#d4af37',220))
+        cv.ellipse([535,400,665,530],fill=C('#c0392b')); cv.ellipse([562,425,600,463],fill=C('#ffffff',170))
+        cv.rrect([578,378,622,408],8,fill=C('#d4af37'))
+        snowflake(cv,600,650,80,C('#d4af37',200),w=9)
     elif theme=='thanks':
         # bouquet wrap
         cv.poly([(430,620),(770,620),(660,1020),(540,1020)],fill=C('#f2e3cf'),outline=C('#d9c3a5'),width=int(6*SS))
