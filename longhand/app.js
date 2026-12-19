@@ -149,13 +149,41 @@ async function toggleCutout(p){
       bgRemovalLib=await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm');
     }
     const remove=bgRemovalLib.removeBackground||bgRemovalLib.default;
-    const blob=await remove(p.blob,{model:'isnet_quint8',output:{format:'image/png'}});
+    const raw=await remove(p.blob,{model:'isnet_fp16',output:{format:'image/png'}});
+    const blob=await cleanCutout(raw);
     p.cutout=URL.createObjectURL(blob);p.useCutout=true;
   }catch(err){
     console.error(err);
     alert('Cutout could not run on this device/browser — the framed photo still works. First use downloads a ~40 MB model, so a good connection helps.');
   }
   p.busy=false;renderPhotoList();render();
+}
+
+/* strengthen the alpha mask (kills ghosting) and trim empty borders */
+async function cleanCutout(blob){
+  const url=URL.createObjectURL(blob);
+  try{
+    const img=await loadImage(url);
+    const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
+    const x=c.getContext('2d');x.drawImage(img,0,0);
+    const d=x.getImageData(0,0,c.width,c.height),px=d.data;
+    let minX=c.width,minY=c.height,maxX=0,maxY=0;
+    for(let i=0;i<px.length;i+=4){
+      let a=px[i+3]/255;
+      a=Math.min(1,Math.max(0,(a-0.32)/0.36));       // contrast-stretch alpha
+      px[i+3]=Math.round(a*255);
+      if(a>0.5){const n=i/4,xx=n%c.width,yy=(n/c.width)|0;
+        if(xx<minX)minX=xx;if(xx>maxX)maxX=xx;if(yy<minY)minY=yy;if(yy>maxY)maxY=yy;}
+    }
+    x.putImageData(d,0,0);
+    if(maxX<=minX||maxY<=minY)return blob;
+    const pad=12;
+    minX=Math.max(0,minX-pad);minY=Math.max(0,minY-pad);
+    maxX=Math.min(c.width-1,maxX+pad);maxY=Math.min(c.height-1,maxY+pad);
+    const out=document.createElement('canvas');out.width=maxX-minX+1;out.height=maxY-minY+1;
+    out.getContext('2d').drawImage(c,minX,minY,out.width,out.height,0,0,out.width,out.height);
+    return await new Promise(r=>out.toBlob(r,'image/png'));
+  }finally{URL.revokeObjectURL(url);}
 }
 const photoSrc=p=>p.useCutout&&p.cutout?p.cutout:p.url;
 
