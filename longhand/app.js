@@ -442,12 +442,12 @@ $('freeApply').onclick=async()=>{
 
 /* ---------- match photo colours to the card theme ---------- */
 const THEME_GRADE={
-  birthday:{tint:'#ffd9e8',warm:1.04,sat:1.12,con:1.0},
-  eid:{tint:'#2b3a67',warm:0.98,sat:1.05,con:1.06},
-  christmas:{tint:'#7a1f1f',warm:1.07,sat:1.1,con:1.04},
-  thanks:{tint:'#dfe8d2',warm:1.03,sat:0.92,con:0.97},
-  love:{tint:'#f6c9d4',warm:1.06,sat:1.08,con:0.99},
-  plain:{tint:'#d9d9d9',warm:1.0,sat:0.72,con:1.02},
+  birthday:{tint:'#ffd9e8',warm:1.04,sat:1.3,con:1.0},
+  eid:{tint:'#2b3a67',warm:0.98,sat:1.22,con:1.12},
+  christmas:{tint:'#7a1f1f',warm:1.07,sat:1.28,con:1.1},
+  thanks:{tint:'#dfe8d2',warm:1.03,sat:0.82,con:0.97},
+  love:{tint:'#f6c9d4',warm:1.06,sat:1.24,con:0.99},
+  plain:{tint:'#d9d9d9',warm:1.0,sat:0.45,con:1.02},
 };
 async function gradePhoto(p){
   const g=THEME_GRADE[state.theme]||THEME_GRADE.plain;
@@ -463,7 +463,8 @@ async function gradePhoto(p){
   const tint=document.createElement('canvas');tint.width=c.width;tint.height=c.height;
   const tx=tint.getContext('2d');tx.fillStyle=g.tint;tx.fillRect(0,0,c.width,c.height);
   tx.globalCompositeOperation='destination-in';tx.drawImage(c,0,0);
-  x.globalCompositeOperation='soft-light';x.globalAlpha=0.55;x.drawImage(tint,0,0);
+  x.globalCompositeOperation='soft-light';x.globalAlpha=1;x.drawImage(tint,0,0);
+  x.globalCompositeOperation='color';x.globalAlpha=0.28;x.drawImage(tint,0,0);
   x.globalAlpha=1;x.globalCompositeOperation='source-over';
   const blob=await new Promise(r=>c.toBlob(r,'image/png'));
   if(p.graded)URL.revokeObjectURL(p.graded);
