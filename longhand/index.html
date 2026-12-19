@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Longhand — greeting cards in your handwriting</title>
+<meta name="description" content="Make a greeting card with a handwritten note, your photos and a theme you love.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Dancing+Script:wght@500;700&family=Kalam:wght@300;400;700&family=Patrick+Hand&family=Shadows+Into+Light&family=Architects+Daughter&family=Gloria+Hallelujah&family=Homemade+Apple&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">L</span><div><strong>Longhand</strong><small>cards that feel hand-written</small></div></div>
+  <div class="top-actions">
+    <button id="viewFront" class="chip active" type="button">Front</button>
+    <button id="viewInside" class="chip" type="button">Inside</button>
+    <button id="downloadBtn" class="primary" type="button">Download card</button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="panel" aria-label="Card editor">
+    <h1>Make your card</h1>
+    <p class="lede">Pick a theme, add up to 3 photos, write (or generate) a message, and match it to a handwriting style. No login needed.</p>
+
+    <h2>1 · Theme</h2>
+    <div id="themeGrid" class="theme-grid"></div>
+
+    <h2>2 · Photos <span class="hint">optional, max 3</span></h2>
+    <label class="upload-box" for="photoInput">
+      <strong>Add photos</strong><span>The template rearranges itself around 1, 2 or 3 photos.</span>
+    </label>
+    <input id="photoInput" type="file" accept="image/*" multiple hidden>
+    <div id="photoList" class="photo-list"></div>
+
+    <h2>3 · Message</h2>
+    <div class="grid2">
+      <label>For <input id="recipient" type="text" placeholder="e.g. Mum" maxlength="40"></label>
+      <label>From <input id="sender" type="text" placeholder="e.g. Arjun" maxlength="40"></label>
+      <label>Tone
+        <select id="tone"><option>warm</option><option>funny</option><option>heartfelt</option><option>formal</option><option>short &amp; sweet</option></select>
+      </label>
+      <label>Length
+        <select id="length"><option value="short">Short (2–3 lines)</option><option value="medium" selected>Medium (4–6 lines)</option><option value="long">Long (7–9 lines)</option></select>
+      </label>
+    </div>
+    <label class="full">Anything to mention? <span class="hint">optional</span>
+      <input id="keywords" type="text" placeholder="e.g. new job, Dubai, thanks for the biryani" maxlength="160">
+    </label>
+    <button id="suggestBtn" class="secondary" type="button">✦ Suggest messages with AI</button>
+    <div id="suggestions" class="suggestions" aria-live="polite"></div>
+    <label class="full">Your message
+      <textarea id="message" rows="6" maxlength="900" placeholder="Write it like you'd write it by hand…"></textarea>
+    </label>
+    <div class="row-between"><span id="charCount" class="hint"></span><span class="hint">English only for now</span></div>
+
+    <h2>4 · Handwriting</h2>
+    <label class="upload-box" for="sampleInput">
+      <strong>Upload a sample of your handwriting</strong>
+      <span>Photo of a few handwritten lines on plain paper. We analyse slant, stroke and whether it's cursive or block, then match the closest style. The image never leaves your browser.</span>
+    </label>
+    <input id="sampleInput" type="file" accept="image/*" hidden>
+    <div id="sampleResult" class="sample-result" hidden></div>
+
+    <div id="styleGrid" class="style-grid"></div>
+    <div class="sliders">
+      <label>Size <input id="hwSize" type="range" min="70" max="140" value="100"></label>
+      <label>Slant <input id="hwSlant" type="range" min="-14" max="14" value="0"></label>
+      <label>Spacing <input id="hwSpacing" type="range" min="0" max="10" value="2"></label>
+      <label>Natural wobble <input id="hwWobble" type="range" min="0" max="10" value="4"></label>
+      <label>Ink <input id="hwInk" type="color" value="#26324a"></label>
+    </div>
+    <p class="note"><strong>Honest note:</strong> this MVP matches your sample to the closest handwriting style and tunes slant, spacing and wobble — it is not yet a true clone of your exact letterforms. The planned upgrade is a “write the alphabet once” flow that builds a personal font from your own letters.</p>
+  </section>
+
+  <section class="stage" aria-label="Card preview">
+    <div id="card" class="card theme-birthday">
+      <img id="cardBg" class="card-bg" alt="">
+      <div id="frontFace" class="face">
+        <img id="heroImg" class="hero" alt="">
+        <div id="frontTitle" class="front-title"></div>
+        <div id="photoCollage" class="collage count-0"></div>
+        <img id="spriteA" class="sprite sprite-a" alt="">
+        <img id="spriteB" class="sprite sprite-b" alt="">
+      </div>
+      <div id="insideFace" class="face" hidden>
+        <img class="corner c-tl" alt=""><img class="corner c-tr" alt=""><img class="corner c-bl" alt=""><img class="corner c-br" alt="">
+        <div id="insideText" class="inside-text"></div>
+        <img id="dividerImg" class="divider" alt="">
+        <div id="insidePhotos" class="inside-photos"></div>
+      </div>
+    </div>
+    <p class="stage-note">Preview is live. Download exports print-size PNGs (1500 × 2100) of the front and inside.</p>
+  </section>
+</main>
+<footer>Longhand draft · No account, nothing uploaded · Photos and handwriting samples stay in your browser</footer>
+<script src="app.js"></script>
+</body>
+</html>

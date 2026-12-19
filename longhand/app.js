@@ -1,0 +1,364 @@
+'use strict';
+const $ = id => document.getElementById(id);
+const ART = location.pathname.endsWith('/index1.html') ? 'longhand/public/art' : 'public/art';
+
+const THEMES = {
+  birthday:  {label:'Birthday',  title:'Happy Birthday!', occasion:'birthday'},
+  eid:       {label:'Eid',       title:'Eid Mubarak',     occasion:'Eid'},
+  christmas: {label:'Christmas', title:'Merry Christmas', occasion:'Christmas'},
+  thanks:    {label:'Thank you', title:'Thank You',       occasion:'thank you'},
+  love:      {label:'Love',      title:'With Love',       occasion:'love / anniversary'},
+  plain:     {label:'Plain',     title:'Just for you',    occasion:'just because'},
+};
+const STYLES = [
+  {id:'cursive', label:'Cursive',        font:"'Caveat', cursive",            note:'flowing, joined-up'},
+  {id:'elegant', label:'Elegant script', font:"'Dancing Script', cursive",    note:'formal, loopy'},
+  {id:'block',   label:'Block letters',  font:"'Patrick Hand', cursive",      note:'printed, clear'},
+  {id:'neat',    label:'Neat & rounded', font:"'Kalam', cursive",             note:'tidy everyday hand'},
+  {id:'tall',    label:'Tall & narrow',  font:"'Shadows Into Light', cursive",note:'upright, skinny letters'},
+  {id:'playful', label:'Playful',        font:"'Gloria Hallelujah', cursive", note:'bouncy, informal'},
+  {id:'sketchy', label:'Sketchy caps',   font:"'Architects Daughter', cursive",note:'architect-style print'},
+  {id:'messy',   label:'Real scrawl',    font:"'Homemade Apple', cursive",    note:'raw, personal, uneven'},
+];
+const state = {theme:'birthday', style:'cursive', photos:[], face:'front'};
+
+/* ---------- build pickers ---------- */
+for (const [id,t] of Object.entries(THEMES)) {
+  const b=document.createElement('button'); b.type='button'; b.className='theme-btn'+(id===state.theme?' active':'');
+  b.dataset.theme=id;
+  b.innerHTML=`<img src="${ART}/${id}/front-bg.jpg" alt=""><span>${t.label}</span>`;
+  b.onclick=()=>{state.theme=id;document.querySelectorAll('.theme-btn').forEach(x=>x.classList.toggle('active',x.dataset.theme===id));render();save();};
+  $('themeGrid').appendChild(b);
+}
+for (const s of STYLES) {
+  const b=document.createElement('button'); b.type='button'; b.className='style-btn'+(s.id===state.style?' active':'');
+  b.dataset.style=s.id;
+  b.innerHTML=`<span class="sample" style="font-family:${s.font}">Dear friend…</span><small>${s.label} · ${s.note}</small>`;
+  b.onclick=()=>setStyle(s.id);
+  $('styleGrid').appendChild(b);
+}
+function setStyle(id){state.style=id;document.querySelectorAll('.style-btn').forEach(x=>x.classList.toggle('active',x.dataset.style===id));render();save();}
+const styleOf=()=>STYLES.find(s=>s.id===state.style);
+
+/* ---------- render preview ---------- */
+function seeded(str){let h=0;for(const c of str)h=(h*31+c.charCodeAt(0))|0;return ((h%1000)/1000)-0.5;}
+function render(){
+  const t=state.theme, card=$('card');
+  card.className='card theme-'+t+(state.photos.length?' has-photos':' no-photos');
+  $('cardBg').src=`${ART}/${t}/${state.face==='front'?'front-bg':'inside-bg'}.jpg`;
+  $('frontFace').hidden = state.face!=='front';
+  $('insideFace').hidden = state.face!=='inside';
+  $('viewFront').classList.toggle('active',state.face==='front');
+  $('viewInside').classList.toggle('active',state.face==='inside');
+  $('heroImg').src=`${ART}/${t}/hero.png`;
+  $('frontTitle').textContent=THEMES[t].title;
+  const hasSprites = t!=='plain';
+  $('spriteA').style.display=$('spriteB').style.display=hasSprites?'':'none';
+  if(hasSprites){$('spriteA').src=`${ART}/${t}/sprite-2.png`;$('spriteB').src=`${ART}/${t}/sprite-6.png`;}
+  document.querySelectorAll('.corner').forEach(c=>c.src=`${ART}/${t}/corner.png`);
+  $('dividerImg').src=`${ART}/${t}/divider.png`;
+
+  // collage
+  const col=$('photoCollage'); col.className='collage count-'+state.photos.length; col.innerHTML='';
+  state.photos.forEach((p,i)=>{
+    const d=document.createElement('div'); d.className='polaroid';
+    d.innerHTML=`<img src="${p.url}" alt=""><img class="tape" src="${ART}/shared/washi-${i+1}.png" alt="">`;
+    col.appendChild(d);
+  });
+  const strip=$('insidePhotos'); strip.innerHTML='';
+  state.photos.forEach(p=>{const d=document.createElement('div');d.className='mini';d.innerHTML=`<img src="${p.url}" alt="">`;strip.appendChild(d);});
+  $('dividerImg').style.bottom = state.photos.length ? '19%' : '8%';
+
+  // handwriting
+  const w=card.clientWidth||520, size=+$('hwSize').value/100, slant=+$('hwSlant').value;
+  const font=styleOf().font, ink=$('hwInk').value, spacing=$('hwSpacing').value/10, wobble=+$('hwWobble').value;
+  for(const el of [$('frontTitle'),$('insideText')]){
+    el.style.fontFamily=font; el.style.color=ink; el.style.letterSpacing=spacing+'px';
+  }
+  $('frontTitle').style.fontSize=(w*0.105*size)+'px';
+  $('frontTitle').style.transform=`rotate(-2deg) skewX(${-slant}deg)`;
+  const recipient=$('recipient').value.trim(), sender=$('sender').value.trim();
+  const msg=$('message').value.trim()||'Your message will appear here, written by hand…';
+  const lines=msg.split('\n').map((ln,i)=>{
+    const rot=seeded(ln+i)*wobble*0.35, dy=seeded(i+ln)*wobble*0.6;
+    return `<span style="display:block;transform:rotate(${rot}deg) translateY(${dy}px)">${escapeHtml(ln)||'&nbsp;'}</span>`;
+  }).join('');
+  $('insideText').style.fontSize=(w*0.056*size)+'px';
+  $('insideText').style.transform=`skewX(${-slant}deg)`;
+  $('insideText').innerHTML=
+    (recipient?`<div class="greet">Dear ${escapeHtml(recipient)},</div>`:'')+
+    `<div class="body">${lines}</div>`+
+    (sender?`<div class="sign">— ${escapeHtml(sender)}</div>`:'');
+  $('charCount').textContent=$('message').value.length+' / 900';
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+$('viewFront').onclick=()=>{state.face='front';render();};
+$('viewInside').onclick=()=>{state.face='inside';render();};
+for(const id of ['recipient','sender','message','hwSize','hwSlant','hwSpacing','hwWobble','hwInk'])
+  $(id).addEventListener('input',()=>{render();save();});
+window.addEventListener('resize',render);
+
+/* ---------- photos (max 3, stay in browser) ---------- */
+$('photoInput').addEventListener('change',e=>{
+  const files=[...e.target.files].filter(f=>f.type.startsWith('image/'));
+  for(const f of files){
+    if(state.photos.length>=3){alert('Maximum 3 photos — remove one first.');break;}
+    state.photos.push({url:URL.createObjectURL(f),name:f.name});
+  }
+  e.target.value=''; renderPhotoList(); render();
+});
+function renderPhotoList(){
+  const list=$('photoList'); list.innerHTML='';
+  state.photos.forEach((p,i)=>{
+    const d=document.createElement('div'); d.className='photo-thumb';
+    d.innerHTML=`<img src="${p.url}" alt=""><button type="button" aria-label="Remove photo">×</button>`;
+    d.querySelector('button').onclick=()=>{URL.revokeObjectURL(p.url);state.photos.splice(i,1);renderPhotoList();render();};
+    list.appendChild(d);
+  });
+}
+
+/* ---------- handwriting sample analysis (in-browser) ---------- */
+$('sampleInput').addEventListener('change',async e=>{
+  const file=e.target.files[0]; if(!file)return;
+  const url=URL.createObjectURL(file);
+  try{
+    const img=await loadImage(url);
+    const a=analyseHandwriting(img);
+    // map analysis -> closest style + tuning
+    let style, why;
+    if(a.cursiveScore>0.62){ style=a.stroke>3.4?'cursive':'elegant'; why='joined-up, flowing strokes'; }
+    else if(a.aspect<0.62){ style='tall'; why='tall, narrow letters'; }
+    else if(a.stroke>4.2){ style='playful'; why='bold, bouncy strokes'; }
+    else if(a.cursiveScore>0.42){ style='neat'; why='semi-joined everyday hand'; }
+    else { style='block'; why='separate printed letters'; }
+    $('hwSlant').value=Math.max(-14,Math.min(14,Math.round(a.slant)));
+    $('hwSpacing').value=a.cursiveScore>0.6?1:4;
+    $('hwWobble').value=a.uneven>0.55?7:4;
+    $('hwSize').value=a.letterHeight>0.09?112:100;
+    setStyle(style);
+    const box=$('sampleResult'); box.hidden=false;
+    box.innerHTML=`<img src="${url}" alt="Your handwriting sample">
+      <strong>Matched: ${styleOf().label}</strong> — we detected ${why},
+      a slant of about ${Math.round(a.slant)}° ${a.slant>2?'(leaning right)':a.slant<-2?'(leaning left)':'(fairly upright)'},
+      and ${a.stroke>4?'a bold pen stroke':a.stroke>2.6?'a medium pen stroke':'a fine pen stroke'}.
+      Slant, spacing and wobble have been tuned to your sample — adjust the sliders to taste.`;
+  }catch(err){
+    const box=$('sampleResult'); box.hidden=false;
+    box.textContent='Could not read that image — try a clear photo of handwriting on plain paper.';
+  }
+  e.target.value='';
+});
+function analyseHandwriting(img){
+  const W=480, H=Math.max(60,Math.round(W*img.height/img.width));
+  const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+  const ctx=cv.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(img,0,0,W,H);
+  const data=ctx.getImageData(0,0,W,H).data;
+  const ink=new Uint8Array(W*H); let inkCount=0,minX=W,maxX=0,minY=H,maxY=0;
+  for(let i=0;i<W*H;i++){
+    const r=data[i*4],g=data[i*4+1],b=data[i*4+2];
+    const lum=0.299*r+0.587*g+0.114*b;
+    if(lum<165){ink[i]=1;inkCount++;const x=i%W,y=(i/W)|0;
+      if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;}
+  }
+  if(inkCount<200) throw new Error('no ink found');
+  // connected components (letters join up in cursive -> fewer, wider components)
+  const seen=new Uint8Array(W*H); let comps=0,aspectSum=0,aspectN=0,heights=[];
+  const stack=[];
+  for(let s=0;s<W*H;s++){
+    if(!ink[s]||seen[s])continue;
+    comps++; let x0=W,x1=0,y0=H,y1=0,n=0; stack.length=0; stack.push(s); seen[s]=1;
+    while(stack.length){
+      const p=stack.pop(),x=p%W,y=(p/W)|0;n++;
+      if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+      for(const q of [p-1,p+1,p-W,p+W]){
+        if(q<0||q>=W*H||seen[q]||!ink[q])continue;
+        if(Math.abs((q%W)-x)>1)continue;
+        seen[q]=1;stack.push(q);
+      }
+    }
+    const cw=x1-x0+1,ch=y1-y0+1;
+    if(n>25&&ch>6){aspectSum+=cw/ch;aspectN++;heights.push(ch);}
+  }
+  const aspect=aspectN?aspectSum/aspectN:0.8;
+  heights.sort((a,b)=>a-b);
+  const medH=heights.length?heights[heights.length>>1]:20;
+  const uneven=heights.length>4?(heights[Math.floor(heights.length*0.85)]-heights[Math.floor(heights.length*0.15)])/Math.max(1,medH):0.4;
+  // slant: shear that maximises column-projection variance
+  let bestAngle=0,bestScore=-1;
+  const pts=[];
+  for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++)if(ink[y*W+x])pts.push([x,y]);
+  for(let deg=-22;deg<=22;deg+=2){
+    const sh=Math.tan(deg*Math.PI/180), cols=new Float64Array(W+240);
+    for(const [x,y] of pts){const cx=Math.round(x+sh*(y-(minY+maxY)/2))+120;if(cx>=0&&cx<cols.length)cols[cx]++;}
+    let score=0; for(const c of cols)score+=c*c;
+    if(score>bestScore){bestScore=score;bestAngle=deg;}
+  }
+  // stroke width ~ ink area / rough stroke length (perimeter/2)
+  let perim=0;
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;
+    if(ink[i]&&(!ink[i-1]||!ink[i+1]||!ink[i-W]||!ink[i+W]))perim++;}
+  const stroke=perim?2*inkCount/perim:3;
+  const density=inkCount/Math.max(1,(maxX-minX)*(maxY-minY));
+  const cursiveScore=Math.max(0,Math.min(1,(aspect-0.55)/1.5 + (density>0.16?0.12:0)));
+  return {aspect,slant:-bestAngle,stroke,uneven,cursiveScore,letterHeight:medH/H,components:comps};
+}
+
+/* ---------- AI message suggestions ---------- */
+const FALLBACK={
+  birthday:["Wishing you a year as wonderful as you make everyone else's. Happy birthday — cake is on me next time we meet!",
+            "Another year older, somehow even better. Hope your day is full of your favourite people and zero responsibilities."],
+  eid:["Eid Mubarak! Wishing you and your family peace, good health and a table full of people you love.",
+       "May this Eid bring you quiet moments, full hearts and sweet things in every sense. Eid Mubarak!"],
+  christmas:["Merry Christmas! Hope your holidays are warm, slow and surrounded by the people who matter most.",
+             "Wishing you twinkly lights, good food and a proper rest this Christmas. See you in the new year!"],
+  thanks:["Thank you — truly. Your kindness made a bigger difference than you know, and I won't forget it.",
+          "Just a small card for a big thank you. I'm so grateful for everything you did."],
+  love:["Every ordinary day with you turns into my favourite kind of day. I love you — today and all the days after.",
+        "Thank you for being my person, my calm and my chaos. Here's to us, always."],
+  plain:["Just a little note to say I was thinking of you today — and it made me smile. Hope you're doing well.",
+         "No occasion, no reason. Just wanted you to know you're appreciated more than you hear."],
+};
+$('suggestBtn').onclick=async()=>{
+  const btn=$('suggestBtn'); btn.disabled=true; btn.textContent='Thinking…';
+  const payload={theme:state.theme,occasion:THEMES[state.theme].occasion,
+    recipient:$('recipient').value.trim(),sender:$('sender').value.trim(),
+    tone:$('tone').value,length:$('length').value,keywords:$('keywords').value.trim()};
+  let suggestions=null, note='';
+  try{
+    const r=await fetch('/api/suggest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const j=await r.json().catch(()=>({}));
+    if(r.ok&&Array.isArray(j.suggestions)&&j.suggestions.length)suggestions=j.suggestions;
+    else note='AI is not connected yet (add the Llama API key in Vercel) — here are starter suggestions instead:';
+  }catch(e){ note='AI is not reachable from this preview — here are starter suggestions instead:'; }
+  if(!suggestions){
+    const name=payload.recipient?`, ${payload.recipient}`:'';
+    suggestions=FALLBACK[state.theme].map(s=>s.replace('you',`you${name}`));
+  }
+  const box=$('suggestions'); box.innerHTML=note?`<p class="hint">${note}</p>`:'';
+  for(const s of suggestions.slice(0,3)){
+    const b=document.createElement('button'); b.type='button'; b.className='suggestion'; b.textContent=s;
+    b.onclick=()=>{$('message').value=s;render();save();state.face='inside';render();};
+    box.appendChild(b);
+  }
+  btn.disabled=false; btn.textContent='✦ Suggest messages with AI';
+};
+
+/* ---------- export print-size PNGs ---------- */
+function loadImage(src){return new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=rej;i.src=src;});}
+function drawCover(ctx,img,x,y,w,h){
+  const s=Math.max(w/img.width,h/img.height),dw=img.width*s,dh=img.height*s;
+  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+  ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh);ctx.restore();
+}
+function wrapText(ctx,text,maxW){
+  const lines=[];
+  for(const para of text.split('\n')){
+    let line='';
+    for(const word of para.split(/\s+/).filter(Boolean)){
+      const test=line?line+' '+word:word;
+      if(ctx.measureText(test).width>maxW&&line){lines.push(line);line=word;}else line=test;
+    }
+    lines.push(line);
+  }
+  return lines;
+}
+async function exportCard(){
+  const btn=$('downloadBtn'); btn.disabled=true; btn.textContent='Preparing…';
+  try{
+    await document.fonts.ready;
+    const t=state.theme,W=1500,H=2100,size=+$('hwSize').value/100;
+    const fontName=styleOf().font.split(',')[0], ink=$('hwInk').value;
+    const photoImgs=await Promise.all(state.photos.map(p=>loadImage(p.url)));
+    // FRONT
+    let cv=document.createElement('canvas');cv.width=W;cv.height=H;let ctx=cv.getContext('2d');
+    ctx.drawImage(await loadImage(`${ART}/${t}/front-bg.jpg`),0,0,W,H);
+    const hero=await loadImage(`${ART}/${t}/hero.png`);
+    const heroW=state.photos.length?820:1180, heroH=heroW*hero.height/hero.width;
+    ctx.drawImage(hero,(W-heroW)/2,90,heroW,heroH);
+    ctx.fillStyle=ink;ctx.textAlign='center';
+    ctx.font=`700 ${Math.round(150*size)}px ${fontName}`;
+    const titleY=state.photos.length?900:1420;
+    ctx.save();ctx.translate(W/2,titleY);ctx.rotate(-0.035);
+    ctx.fillText(THEMES[t].title,0,0);ctx.restore();
+    if(state.photos.length){
+      const layouts={1:[[430,1080,640,760,-0.035]],
+        2:[[90,1040,640,800,-0.09],[770,980,640,800,0.07]],
+        3:[[40,1020,620,720,-0.1],[840,960,620,720,0.09],[440,1420,620,620,-0.035]]};
+      const washi=await loadImage(`${ART}/shared/washi-1.png`);
+      layouts[state.photos.length].forEach(([x,y,w,h,rot],i)=>{
+        ctx.save();ctx.translate(x+w/2,y+h/2);ctx.rotate(rot);
+        ctx.shadowColor='rgba(0,0,0,.28)';ctx.shadowBlur=36;ctx.shadowOffsetY=16;
+        ctx.fillStyle='#fff';ctx.fillRect(-w/2,-h/2,w,h);
+        ctx.shadowColor='transparent';
+        drawCover(ctx,photoImgs[i],-w/2+26,-h/2+26,w-52,h-120);
+        ctx.drawImage(washi,-w*0.28,-h/2-42,w*0.56,w*0.56*220/900);
+        ctx.restore();
+      });
+    }else if(t!=='plain'){
+      ctx.drawImage(await loadImage(`${ART}/${t}/sprite-2.png`),70,H-360,300,300);
+      ctx.drawImage(await loadImage(`${ART}/${t}/sprite-6.png`),W-370,H-380,300,300);
+    }
+    download(cv,'longhand-front.png');
+    // INSIDE
+    cv=document.createElement('canvas');cv.width=W;cv.height=H;ctx=cv.getContext('2d');
+    ctx.drawImage(await loadImage(`${ART}/${t}/inside-bg.jpg`),0,0,W,H);
+    const corner=await loadImage(`${ART}/${t}/corner.png`),cs=430;
+    for(const [x,y,sx,sy] of [[0,0,1,1],[W,0,-1,1],[0,H,1,-1],[W,H,-1,-1]]){
+      ctx.save();ctx.translate(x,y);ctx.scale(sx,sy);ctx.drawImage(corner,0,0,cs,cs);ctx.restore();
+    }
+    ctx.fillStyle=ink;ctx.textAlign='left';
+    const fs=Math.round(88*size);ctx.font=`600 ${fs}px ${fontName}`;
+    let y=330;const x=210,maxW=W-420,lh=fs*1.42,wobble=+$('hwWobble').value;
+    const recipient=$('recipient').value.trim(),sender=$('sender').value.trim();
+    const drawLine=(ln,align='left')=>{
+      ctx.save();
+      const wdt=ctx.measureText(ln).width;
+      const lx=align==='right'?W-x-wdt:x;
+      ctx.translate(lx,y);ctx.rotate(seeded(ln+y)*wobble*0.006);
+      ctx.fillText(ln,0,0);ctx.restore();y+=lh;
+    };
+    if(recipient){ctx.font=`700 ${Math.round(fs*1.2)}px ${fontName}`;drawLine(`Dear ${recipient},`);y+=lh*0.3;ctx.font=`600 ${fs}px ${fontName}`;}
+    for(const ln of wrapText(ctx,$('message').value.trim()||'Your message here…',maxW))drawLine(ln);
+    if(sender){y+=lh*0.4;drawLine(`— ${sender}`,'right');}
+    const divider=await loadImage(`${ART}/${t}/divider.png`);
+    ctx.drawImage(divider,300,state.photos.length?1620:1880,900,72);
+    if(state.photos.length){
+      const pw=360,ph=250,gap=36,total=state.photos.length*pw+(state.photos.length-1)*gap;
+      let px=(W-total)/2;
+      for(const img of photoImgs){
+        ctx.save();ctx.shadowColor='rgba(0,0,0,.22)';ctx.shadowBlur=22;ctx.shadowOffsetY=10;
+        ctx.fillStyle='#fff';ctx.fillRect(px,1740,pw,ph+44);ctx.restore();
+        drawCover(ctx,img,px+14,1754,pw-28,ph);
+        px+=pw+gap;
+      }
+    }
+    download(cv,'longhand-inside.png');
+  }catch(err){alert('Export hit a snag — please try again.');console.error(err);}
+  btn.disabled=false;btn.textContent='Download card';
+}
+function download(canvas,name){
+  const a=document.createElement('a');a.download=name;a.href=canvas.toDataURL('image/png');a.click();
+}
+$('downloadBtn').onclick=exportCard;
+
+/* ---------- draft autosave (text only, this browser) ---------- */
+function save(){
+  try{localStorage.setItem('longhand-draft',JSON.stringify({
+    theme:state.theme,style:state.style,recipient:$('recipient').value,sender:$('sender').value,
+    message:$('message').value,tone:$('tone').value}));}catch(e){}
+}
+try{
+  const d=JSON.parse(localStorage.getItem('longhand-draft')||'null');
+  if(d){
+    if(THEMES[d.theme]){state.theme=d.theme;document.querySelectorAll('.theme-btn').forEach(x=>x.classList.toggle('active',x.dataset.theme===d.theme));}
+    if(STYLES.some(s=>s.id===d.style))state.style=d.style;
+    $('recipient').value=d.recipient||'';$('sender').value=d.sender||'';
+    $('message').value=d.message||'';if(d.tone)$('tone').value=d.tone;
+    document.querySelectorAll('.style-btn').forEach(x=>x.classList.toggle('active',x.dataset.style===state.style));
+  }
+}catch(e){}
+if(!$('message').value)
+  $('message').value='Wishing you a year as wonderful as you make everyone else\'s.\nHappy birthday — cake is on me next time we meet!';
+render();

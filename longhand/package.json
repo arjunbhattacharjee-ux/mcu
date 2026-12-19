@@ -1,0 +1,1 @@
+{"description":"Longhand — greeting cards with handwritten notes. Static front end + one serverless AI route; no build step, no dependencies.","name":"longhand","private":true,"scripts":{"check":"node --check app.js && node --check api/suggest.js","dev":"npx serve ."},"type":"module","version":"0.1.0"}
