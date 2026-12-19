@@ -253,14 +253,14 @@ $('cropApply').onclick=async()=>{
 
 
 /* ---------- freeform: draw outline (lasso) or erase brush ---------- */
-let freeTarget=null,freeMode='lasso',freePath=[],freeDrawing=false,freeHistory=[];
+let freeTarget=null,freeMode='points',freePath=[],freeDrawing=false,freeHistory=[],freePoints=[];
 function freeSnapshot(){
   const c=$('freeCanvas'),copy=document.createElement('canvas');
   copy.width=c.width;copy.height=c.height;copy.getContext('2d').drawImage(c,0,0);
   freeHistory.push(copy);if(freeHistory.length>12)freeHistory.shift();
 }
 async function openFree(p){
-  freeTarget=p;freeHistory=[];freePath=[];
+  freeTarget=p;freeHistory=[];freePath=[];freePoints=[];setFreeMode('points');
   const img=await loadImage(photoSrc(p));
   const scale=Math.min(1,1400/Math.max(img.naturalWidth,img.naturalHeight));
   const c=$('freeCanvas');c.width=Math.round(img.naturalWidth*scale);c.height=Math.round(img.naturalHeight*scale);
@@ -275,25 +275,72 @@ function sizeFreeOverlay(){
 }
 function setFreeMode(m){
   freeMode=m;
+  $('freePoints').className=m==='points'?'primary':'';
   $('freeLasso').className=m==='lasso'?'primary':'';
   $('freeErase').className=m==='erase'?'primary':'';
-  $('freeHint').textContent=m==='lasso'
+  $('freeClose').hidden=m!=='points';
+  $('freeHint').textContent=m==='points'
+    ?'Tap points around the part you want to keep — each tap adds a corner. Then tap Close shape.'
+    :m==='lasso'
     ?'Draw around the part you want to keep with your finger or mouse. Lift to close the shape.'
     :'Brush over parts to erase them. Works on the current image.';
+  drawPoints();
 }
+function drawPoints(){
+  const o=$('freeOverlay');if(!o.width)return;
+  const x=o.getContext('2d');x.clearRect(0,0,o.width,o.height);
+  if(freeMode!=='points'||!freePoints.length)return;
+  x.strokeStyle='#c2571b';x.lineWidth=3;x.lineJoin='round';x.setLineDash([8,6]);
+  x.beginPath();
+  freePoints.forEach((pt,i)=>i?x.lineTo(pt.x*o.width,pt.y*o.height):x.moveTo(pt.x*o.width,pt.y*o.height));
+  if(freePoints.length>2)x.closePath();
+  x.stroke();x.setLineDash([]);
+  if(freePoints.length>2){x.fillStyle='rgba(194,87,27,.12)';x.fill();}
+  freePoints.forEach((pt,i)=>{
+    x.beginPath();x.arc(pt.x*o.width,pt.y*o.height,i===0?11:9,0,7);
+    x.fillStyle=i===0?'#1faa55':'#fff';x.fill();
+    x.lineWidth=3;x.strokeStyle='#c2571b';x.stroke();
+  });
+}
+$('freePoints').onclick=()=>setFreeMode('points');
 $('freeLasso').onclick=()=>setFreeMode('lasso');
 $('freeErase').onclick=()=>setFreeMode('erase');
 $('freeUndo').onclick=()=>{
+  if(freeMode==='points'&&freePoints.length){freePoints.pop();drawPoints();return;}
   const prev=freeHistory.pop();if(!prev)return;
   const c=$('freeCanvas');c.width=prev.width;c.height=prev.height;
   c.getContext('2d').drawImage(prev,0,0);sizeFreeOverlay();
 };
 $('freeCancel').onclick=()=>{$('freeModal').hidden=true;};
+$('freeClose').onclick=()=>{
+  if(freePoints.length<3){alert('Tap at least 3 points around the subject first.');return;}
+  freePath=[...freePoints];applyFreePolygon();freePoints=[];drawPoints();
+};
+function applyFreePolygon(){
+  freeSnapshot();
+  const c=$('freeCanvas'),x=c.getContext('2d');
+  const mask=document.createElement('canvas');mask.width=c.width;mask.height=c.height;
+  const mx=mask.getContext('2d');
+  const f=Math.max(6,Math.round(Math.min(c.width,c.height)*0.012));
+  mx.filter=`blur(${f}px)`;mx.fillStyle='#fff';mx.beginPath();
+  freePath.forEach((pt,i)=>i?mx.lineTo(pt.x*c.width,pt.y*c.height):mx.moveTo(pt.x*c.width,pt.y*c.height));
+  mx.closePath();mx.fill();
+  x.globalCompositeOperation='destination-in';x.drawImage(mask,0,0);
+  x.globalCompositeOperation='source-over';
+}
 (function(){
   const pos=e=>{const o=$('freeOverlay'),r=o.getBoundingClientRect();
     return{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};};
   document.addEventListener('pointerdown',e=>{
     if($('freeModal').hidden||e.target!==$('freeOverlay'))return;
+    if(freeMode==='points'){
+      const pt=pos(e),o=$('freeOverlay');
+      if(freePoints.length>2){
+        const f0=freePoints[0];
+        if(Math.hypot((pt.x-f0.x)*o.width,(pt.y-f0.y)*o.height)<28){$('freeClose').click();return;}
+      }
+      freePoints.push(pt);drawPoints();e.preventDefault();return;
+    }
     freeDrawing=true;freePath=[pos(e)];e.preventDefault();
     if(freeMode==='erase'){freeSnapshot();eraseAt(pos(e));}
   });
@@ -304,8 +351,9 @@ $('freeCancel').onclick=()=>{$('freeModal').hidden=true;};
   });
   document.addEventListener('pointerup',()=>{
     if(!freeDrawing)return;freeDrawing=false;
-    if(freeMode==='lasso'&&freePath.length>8)applyLasso();
-    $('freeOverlay').getContext('2d').clearRect(0,0,$('freeOverlay').width,$('freeOverlay').height);
+    if(freeMode==='lasso'&&freePath.length>8)applyFreePolygon();
+    if(freeMode==='points')drawPoints();
+    else $('freeOverlay').getContext('2d').clearRect(0,0,$('freeOverlay').width,$('freeOverlay').height);
   });
   function drawFreePath(){
     const o=$('freeOverlay'),x=o.getContext('2d');

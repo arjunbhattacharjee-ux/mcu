@@ -130,9 +130,11 @@
     <h3>Freeform edit</h3>
     <p class="hint" id="freeHint">Draw around the part you want to keep with your finger or mouse. Lift to close the shape.</p>
     <div class="free-tools">
-      <button id="freeLasso" type="button" class="primary">✏️ Draw outline</button>
+      <button id="freePoints" type="button" class="primary">📍 Tap points</button>
+      <button id="freeLasso" type="button">✏️ Draw outline</button>
       <button id="freeErase" type="button">🧽 Erase brush</button>
       <button id="freeUndo" type="button">↩ Undo</button>
+      <button id="freeClose" type="button" class="primary" hidden>✓ Close shape</button>
     </div>
     <div id="freeStage" class="crop-stage">
       <canvas id="freeCanvas"></canvas>
