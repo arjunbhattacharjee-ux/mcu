@@ -310,7 +310,7 @@ async function exportCard(){
       ctx.drawImage(await loadImage(artSrc(`${t}/sprite-2.png`)),70,H-360,300,300);
       ctx.drawImage(await loadImage(artSrc(`${t}/sprite-6.png`)),W-370,H-380,300,300);
     }
-    download(cv,'longhand-front.png');
+    const frontBlob=await canvasBlob(cv);
     // INSIDE
     cv=document.createElement('canvas');cv.width=W;cv.height=H;ctx=cv.getContext('2d');
     ctx.drawImage(await loadImage(artSrc(`${t}/inside-bg.jpg`)),0,0,W,H);
@@ -344,12 +344,41 @@ async function exportCard(){
         px+=pw+gap;
       }
     }
-    download(cv,'longhand-inside.png');
+    const insideBlob=await canvasBlob(cv);
+    const zip=zipStore([
+      {name:'longhand-front.png',data:new Uint8Array(await frontBlob.arrayBuffer())},
+      {name:'longhand-inside.png',data:new Uint8Array(await insideBlob.arrayBuffer())},
+    ]);
+    downloadBlob(zip,'longhand-card.zip');
   }catch(err){alert('Export hit a snag — please try again.');console.error(err);}
   btn.disabled=false;btn.textContent='Download card';
 }
-function download(canvas,name){
-  const a=document.createElement('a');a.download=name;a.href=canvas.toDataURL('image/png');a.click();
+function canvasBlob(canvas){return new Promise(res=>canvas.toBlob(res,'image/png'));}
+function downloadBlob(blob,name){
+  const a=document.createElement('a');a.download=name;
+  a.href=URL.createObjectURL(blob);a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+/* minimal store-only ZIP writer (no compression, no dependencies) */
+const CRC_TABLE=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(data){let c=0xFFFFFFFF;for(let i=0;i<data.length;i++)c=CRC_TABLE[(c^data[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zipStore(files){
+  const enc=new TextEncoder(),chunks=[],central=[];let offset=0;
+  const u16=v=>[v&0xFF,(v>>>8)&0xFF],u32=v=>[v&0xFF,(v>>>8)&0xFF,(v>>>16)&0xFF,(v>>>24)&0xFF];
+  for(const f of files){
+    const name=enc.encode(f.name),crc=crc32(f.data);
+    const local=new Uint8Array([0x50,0x4B,0x03,0x04,...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),
+      ...u32(crc),...u32(f.data.length),...u32(f.data.length),...u16(name.length),...u16(0),...name]);
+    chunks.push(local,f.data);
+    central.push(new Uint8Array([0x50,0x4B,0x01,0x02,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),
+      ...u32(crc),...u32(f.data.length),...u32(f.data.length),...u16(name.length),...u16(0),...u16(0),...u16(0),...u16(0),
+      ...u32(0),...u32(offset),...name]));
+    offset+=local.length+f.data.length;
+  }
+  const centralSize=central.reduce((a,c)=>a+c.length,0);
+  const end=new Uint8Array([0x50,0x4B,0x05,0x06,...u16(0),...u16(0),...u16(files.length),...u16(files.length),
+    ...u32(centralSize),...u32(offset),...u16(0)]);
+  return new Blob([...chunks,...central,end],{type:'application/zip'});
 }
 $('downloadBtn').onclick=exportCard;
 
