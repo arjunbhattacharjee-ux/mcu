@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "pip3 install --quiet pillow || pip3 install --quiet --break-system-packages pillow",
+  "buildCommand": "python3 longhand/scripts/generate_art.py",
+  "outputDirectory": "."
+}
