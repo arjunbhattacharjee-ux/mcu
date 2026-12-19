@@ -262,6 +262,14 @@ function drawCover(ctx,img,x,y,w,h){
   ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
   ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh);ctx.restore();
 }
+function drawContain(ctx,img,x,y,w,h){
+  const s=Math.min(w/img.width,h/img.height),dw=img.width*s,dh=img.height*s;
+  ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh);
+}
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
 function wrapText(ctx,text,maxW){
   const lines=[];
   for(const para of text.split('\n')){
@@ -293,24 +301,26 @@ async function exportCard(){
     ctx.save();ctx.translate(W/2,titleY);ctx.rotate(-0.035);
     ctx.fillText(THEMES[t].title,0,0);ctx.restore();
     if(state.photos.length){
-      const layouts={1:[[430,1080,640,760,-0.035]],
-        2:[[90,1040,640,800,-0.09],[770,980,640,800,0.07]],
-        3:[[40,1020,620,720,-0.1],[840,960,620,720,0.09],[440,1420,620,620,-0.035]]};
+      const layouts={1:[[405,1050,690,880,-0.026]],
+        2:[[80,1120,660,760,-0.052],[760,1030,660,760,0.044]],
+        3:[[50,1080,620,700,-0.07],[830,1000,620,700,0.052],[440,1400,620,640,-0.026]]};
       const washi=await loadImage(artSrc('shared/washi-1.png'));
       layouts[state.photos.length].forEach(([x,y,w,h,rot],i)=>{
         ctx.save();ctx.translate(x+w/2,y+h/2);ctx.rotate(rot);
-        ctx.shadowColor='rgba(0,0,0,.28)';ctx.shadowBlur=36;ctx.shadowOffsetY=16;
-        ctx.fillStyle='#fff';ctx.fillRect(-w/2,-h/2,w,h);
+        ctx.shadowColor='rgba(60,45,25,.25)';ctx.shadowBlur=40;ctx.shadowOffsetY=18;
+        ctx.fillStyle='#fff';roundRect(ctx,-w/2,-h/2,w,h,28);ctx.fill();
         ctx.shadowColor='transparent';
-        drawCover(ctx,photoImgs[i],-w/2+26,-h/2+26,w-52,h-120);
-        ctx.drawImage(washi,-w*0.28,-h/2-42,w*0.56,w*0.56*220/900);
+        ctx.fillStyle='#faf6ef';roundRect(ctx,-w/2+22,-h/2+22,w-44,h-44,20);ctx.fill();
+        ctx.save();roundRect(ctx,-w/2+22,-h/2+22,w-44,h-44,20);ctx.clip();
+        drawContain(ctx,photoImgs[i],-w/2+22,-h/2+22,w-44,h-44);ctx.restore();
+        ctx.drawImage(washi,-w*0.21,-h/2-30,w*0.42,w*0.42*220/900);
         ctx.restore();
       });
     }else if(t!=='plain'){
       ctx.drawImage(await loadImage(artSrc(`${t}/sprite-2.png`)),70,H-360,300,300);
       ctx.drawImage(await loadImage(artSrc(`${t}/sprite-6.png`)),W-370,H-380,300,300);
     }
-    const frontBlob=await canvasBlob(cv);
+    const frontJpeg=await canvasJpeg(cv);
     // INSIDE
     cv=document.createElement('canvas');cv.width=W;cv.height=H;ctx=cv.getContext('2d');
     ctx.drawImage(await loadImage(artSrc(`${t}/inside-bg.jpg`)),0,0,W,H);
@@ -333,52 +343,58 @@ async function exportCard(){
     for(const ln of wrapText(ctx,$('message').value.trim()||'Your message here…',maxW))drawLine(ln);
     if(sender){y+=lh*0.4;drawLine(`— ${sender}`,'right');}
     const divider=await loadImage(artSrc(`${t}/divider.png`));
-    ctx.drawImage(divider,300,state.photos.length?1620:1880,900,72);
+    ctx.drawImage(divider,300,state.photos.length?1580:1880,900,72);
     if(state.photos.length){
-      const pw=360,ph=250,gap=36,total=state.photos.length*pw+(state.photos.length-1)*gap;
+      const pw=state.photos.length===1?560:400,ph=320,gap=36,total=state.photos.length*pw+(state.photos.length-1)*gap;
       let px=(W-total)/2;
       for(const img of photoImgs){
-        ctx.save();ctx.shadowColor='rgba(0,0,0,.22)';ctx.shadowBlur=22;ctx.shadowOffsetY=10;
-        ctx.fillStyle='#fff';ctx.fillRect(px,1740,pw,ph+44);ctx.restore();
-        drawCover(ctx,img,px+14,1754,pw-28,ph);
+        ctx.save();ctx.shadowColor='rgba(60,45,25,.2)';ctx.shadowBlur=26;ctx.shadowOffsetY=12;
+        ctx.fillStyle='#fff';roundRect(ctx,px,1690,pw,ph,24);ctx.fill();ctx.restore();
+        ctx.fillStyle='#faf6ef';roundRect(ctx,px+16,1706,pw-32,ph-32,16);ctx.fill();
+        ctx.save();roundRect(ctx,px+16,1706,pw-32,ph-32,16);ctx.clip();
+        drawContain(ctx,img,px+16,1706,pw-32,ph-32);ctx.restore();
         px+=pw+gap;
       }
     }
-    const insideBlob=await canvasBlob(cv);
-    const zip=zipStore([
-      {name:'longhand-front.png',data:new Uint8Array(await frontBlob.arrayBuffer())},
-      {name:'longhand-inside.png',data:new Uint8Array(await insideBlob.arrayBuffer())},
-    ]);
-    downloadBlob(zip,'longhand-card.zip');
+    const insideJpeg=await canvasJpeg(cv);
+    downloadBlob(makePdf([frontJpeg,insideJpeg]),'longhand-card.pdf');
   }catch(err){alert('Export hit a snag — please try again.');console.error(err);}
   btn.disabled=false;btn.textContent='Download card';
 }
-function canvasBlob(canvas){return new Promise(res=>canvas.toBlob(res,'image/png'));}
+async function canvasJpeg(canvas){
+  const blob=await new Promise(res=>canvas.toBlob(res,'image/jpeg',0.92));
+  return new Uint8Array(await blob.arrayBuffer());
+}
 function downloadBlob(blob,name){
   const a=document.createElement('a');a.download=name;
   a.href=URL.createObjectURL(blob);a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
-/* minimal store-only ZIP writer (no compression, no dependencies) */
-const CRC_TABLE=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
-function crc32(data){let c=0xFFFFFFFF;for(let i=0;i<data.length;i++)c=CRC_TABLE[(c^data[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
-function zipStore(files){
-  const enc=new TextEncoder(),chunks=[],central=[];let offset=0;
-  const u16=v=>[v&0xFF,(v>>>8)&0xFF],u32=v=>[v&0xFF,(v>>>8)&0xFF,(v>>>16)&0xFF,(v>>>24)&0xFF];
-  for(const f of files){
-    const name=enc.encode(f.name),crc=crc32(f.data);
-    const local=new Uint8Array([0x50,0x4B,0x03,0x04,...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),
-      ...u32(crc),...u32(f.data.length),...u32(f.data.length),...u16(name.length),...u16(0),...name]);
-    chunks.push(local,f.data);
-    central.push(new Uint8Array([0x50,0x4B,0x01,0x02,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),
-      ...u32(crc),...u32(f.data.length),...u32(f.data.length),...u16(name.length),...u16(0),...u16(0),...u16(0),...u16(0),
-      ...u32(0),...u32(offset),...name]));
-    offset+=local.length+f.data.length;
-  }
-  const centralSize=central.reduce((a,c)=>a+c.length,0);
-  const end=new Uint8Array([0x50,0x4B,0x05,0x06,...u16(0),...u16(0),...u16(files.length),...u16(files.length),
-    ...u32(centralSize),...u32(offset),...u16(0)]);
-  return new Blob([...chunks,...central,end],{type:'application/zip'});
+/* minimal PDF writer: one 5x7in page per JPEG, no dependencies */
+function makePdf(jpegs){
+  const enc=new TextEncoder(),chunks=[];let length=0;const offsets=[];
+  const push=b=>{chunks.push(b);length+=b.length;};
+  const text=t=>push(enc.encode(t));
+  const W=360,H=504; // 5x7 inches in points
+  text('%PDF-1.4\n');
+  const pageIds=jpegs.map((_,i)=>3+i*3),contentIds=jpegs.map((_,i)=>4+i*3),imageIds=jpegs.map((_,i)=>5+i*3);
+  const obj=(id,body)=>{offsets[id]=length;text(`${id} 0 obj\n`);body();text('\nendobj\n');};
+  obj(1,()=>text('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2,()=>text(`<< /Type /Pages /Kids [${pageIds.map(id=>id+' 0 R').join(' ')}] /Count ${jpegs.length} >>`));
+  jpegs.forEach((jpg,i)=>{
+    obj(pageIds[i],()=>text(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im${i} ${imageIds[i]} 0 R >> >> /Contents ${contentIds[i]} 0 R >>`));
+    const stream=`q ${W} 0 0 ${H} 0 0 cm /Im${i} Do Q`;
+    obj(contentIds[i],()=>text(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`));
+    obj(imageIds[i],()=>{
+      text(`<< /Type /XObject /Subtype /Image /Width 1500 /Height 2100 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`);
+      push(jpg);text('\nendstream');
+    });
+  });
+  const xrefAt=length,count=3+jpegs.length*3;
+  text(`xref\n0 ${count}\n0000000000 65535 f \n`);
+  for(let id=1;id<count;id++)text(String(offsets[id]).padStart(10,'0')+' 00000 n \n');
+  text(`trailer\n<< /Size ${count} /Root 1 0 R >>\nstartxref\n${xrefAt}\n%%EOF`);
+  return new Blob(chunks,{type:'application/pdf'});
 }
 $('downloadBtn').onclick=exportCard;
 
