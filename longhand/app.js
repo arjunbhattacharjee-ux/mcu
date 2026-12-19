@@ -37,7 +37,7 @@ for (const [id,t] of Object.entries(THEMES)) {
   const b=document.createElement('button'); b.type='button'; b.className='theme-btn'+(id===state.theme?' active':'');
   b.dataset.theme=id;
   b.innerHTML=`<img src="${artSrc(id+'/thumb.jpg')}" alt=""><span>${t.label}</span>`;
-  b.onclick=async()=>{state.theme=id;await ensureArt(id);document.querySelectorAll('.theme-btn').forEach(x=>x.classList.toggle('active',x.dataset.theme===id));render();save();};
+  b.onclick=async()=>{state.theme=id;await ensureArt(id);for(const p of state.photos)if(p.useGrade)await gradePhoto(p);document.querySelectorAll('.theme-btn').forEach(x=>x.classList.toggle('active',x.dataset.theme===id));render();save();};
   $('themeGrid').appendChild(b);
 }
 for (const s of STYLES) {
@@ -135,11 +135,13 @@ function renderPhotoList(){
       <button type="button" class="rm" aria-label="Remove photo">×</button></div>
       <button type="button" class="cut-btn${p.useCutout?' active':''}">${p.busy?'Cutting out…':p.useCutout?'✂ Cutout on':'✂ Cut out subject'}</button>
       <button type="button" class="crop-btn${p.useCrop?' active':''}">${p.useCrop?'▣ Cropped':'▣ Crop borders'}</button>
-      <button type="button" class="free-btn">✏️ Freeform</button>`;
+      <button type="button" class="free-btn">✏️ Freeform</button>
+      <button type="button" class="grade-btn${p.useGrade?' active':''}">${p.useGrade?'🎨 Theme colours on':'🎨 Match theme colours'}</button>`;
     d.querySelector('.rm').onclick=()=>{URL.revokeObjectURL(p.url);state.photos.splice(i,1);renderPhotoList();render();};
     d.querySelector('.cut-btn').onclick=()=>toggleCutout(p);
     d.querySelector('.crop-btn').onclick=()=>openCrop(p);
     d.querySelector('.free-btn').onclick=()=>openFree(p);
+    d.querySelector('.grade-btn').onclick=()=>toggleGrade(p);
     list.appendChild(d);
   });
 }
@@ -437,7 +439,44 @@ $('freeApply').onclick=async()=>{
   $('freeModal').hidden=true;renderPhotoList();render();
 };
 
-const photoSrc=p=>p.useCrop&&p.cropped?p.cropped:(p.useCutout&&p.cutout?p.cutout:p.url);
+
+/* ---------- match photo colours to the card theme ---------- */
+const THEME_GRADE={
+  birthday:{tint:'#ffd9e8',warm:1.04,sat:1.12,con:1.0},
+  eid:{tint:'#2b3a67',warm:0.98,sat:1.05,con:1.06},
+  christmas:{tint:'#7a1f1f',warm:1.07,sat:1.1,con:1.04},
+  thanks:{tint:'#dfe8d2',warm:1.03,sat:0.92,con:0.97},
+  love:{tint:'#f6c9d4',warm:1.06,sat:1.08,con:0.99},
+  plain:{tint:'#d9d9d9',warm:1.0,sat:0.72,con:1.02},
+};
+async function gradePhoto(p){
+  const g=THEME_GRADE[state.theme]||THEME_GRADE.plain;
+  const img=await loadImage(photoBase(p));
+  const scale=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));
+  const c=document.createElement('canvas');
+  c.width=Math.round(img.naturalWidth*scale);c.height=Math.round(img.naturalHeight*scale);
+  const x=c.getContext('2d');
+  x.filter=`saturate(${g.sat}) contrast(${g.con}) brightness(1.02) sepia(${Math.max(0,(g.warm-1))*2.2})`;
+  x.drawImage(img,0,0,c.width,c.height);
+  x.filter='none';
+  /* theme tint blended in, preserving transparency */
+  const tint=document.createElement('canvas');tint.width=c.width;tint.height=c.height;
+  const tx=tint.getContext('2d');tx.fillStyle=g.tint;tx.fillRect(0,0,c.width,c.height);
+  tx.globalCompositeOperation='destination-in';tx.drawImage(c,0,0);
+  x.globalCompositeOperation='soft-light';x.globalAlpha=0.55;x.drawImage(tint,0,0);
+  x.globalAlpha=1;x.globalCompositeOperation='source-over';
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+  if(p.graded)URL.revokeObjectURL(p.graded);
+  p.graded=URL.createObjectURL(blob);p.gradedTheme=state.theme;
+}
+async function toggleGrade(p){
+  p.useGrade=!p.useGrade;
+  if(p.useGrade)await gradePhoto(p);
+  renderPhotoList();render();
+}
+
+const photoBase=p=>p.useCrop&&p.cropped?p.cropped:(p.useCutout&&p.cutout?p.cutout:p.url);
+const photoSrc=p=>p.useGrade&&p.graded?p.graded:photoBase(p);
 const photoSoft=p=>!!((p.useCrop&&p.cropped)||(p.useCutout&&p.cutout));
 
 /* ---------- handwriting sample analysis (in-browser) ---------- */
