@@ -95,3 +95,5 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:22px;border-t
 .card.photo-first .collage.count-3 .polaroid:nth-child(1){width:70%;left:7%;bottom:26%}
 .card.photo-first .collage.count-3 .polaroid:nth-child(2){width:42%;left:2%;bottom:0;z-index:2}
 .card.photo-first .collage.count-3 .polaroid:nth-child(3){width:42%;right:2%;bottom:6%;z-index:2}
+
+.inside-toggle{display:inline-flex;align-items:center;gap:5px;cursor:pointer}

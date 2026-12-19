@@ -30,7 +30,7 @@ const STYLES = [
   {id:'sketchy', label:'Sketchy caps',   font:"'Architects Daughter', cursive",note:'architect-style print'},
   {id:'messy',   label:'Real scrawl',    font:"'Homemade Apple', cursive",    note:'raw, personal, uneven'},
 ];
-const state = {theme:'birthday', style:'cursive', photos:[], face:'front', layout:'classic'};
+const state = {theme:'birthday', style:'cursive', photos:[], face:'front', layout:'classic', photosInside:false};
 
 /* ---------- build pickers ---------- */
 for (const [id,t] of Object.entries(THEMES)) {
@@ -77,9 +77,9 @@ function render(){
     col.appendChild(d);
   });
   const strip=$('insidePhotos'); strip.innerHTML='';
-  state.photos.forEach(p=>{const d=document.createElement('div');d.className='mini';d.innerHTML=`<img src="${p.url}" alt="">`;
+  (state.photosInside?state.photos:[]).forEach(p=>{const d=document.createElement('div');d.className='mini';d.innerHTML=`<img src="${p.url}" alt="">`;
     const im=d.querySelector('img'); im.onload=()=>{d.style.aspectRatio=im.naturalWidth+'/'+im.naturalHeight;}; strip.appendChild(d);});
-  $('dividerImg').style.bottom = state.photos.length ? '23.5%' : '8%';
+  $('dividerImg').style.bottom = (state.photosInside&&state.photos.length) ? '23.5%' : '8%';
 
   // handwriting
   const w=card.clientWidth||520, size=+$('hwSize').value/100, slant=+$('hwSlant').value;
@@ -108,6 +108,7 @@ function render(){
 }
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
+$('photosInside').onchange=e=>{state.photosInside=e.target.checked;render();save();};
 $('layoutClassic').onclick=()=>setLayout('classic');
 $('layoutPhoto').onclick=()=>setLayout('photo');
 function setLayout(l){state.layout=l;$('layoutClassic').classList.toggle('active',l==='classic');$('layoutPhoto').classList.toggle('active',l==='photo');render();save();}
@@ -371,8 +372,8 @@ async function exportCard(){
     for(const ln of wrapText(ctx,$('message').value.trim()||'Your message here…',maxW))drawLine(ln);
     if(sender){y+=lh*0.4;drawLine(`— ${sender}`,'right');}
     const divider=await loadImage(artSrc(`${t}/divider.png`));
-    ctx.drawImage(divider,300,state.photos.length?1540:1880,900,72);
-    if(state.photos.length){
+    ctx.drawImage(divider,300,(state.photosInside&&state.photos.length)?1540:1880,900,72);
+    if(state.photosInside&&state.photos.length){
       const mat=16,maxH=370,gap=40;
       const frames=photoImgs.map(img=>{
         const sc=Math.min(maxH/img.height,560/img.width);
@@ -435,7 +436,7 @@ $('downloadBtn').onclick=exportCard;
 function save(){
   try{localStorage.setItem('longhand-draft',JSON.stringify({
     theme:state.theme,style:state.style,recipient:$('recipient').value,sender:$('sender').value,
-    message:$('message').value,tone:$('tone').value,layout:state.layout}));}catch(e){}
+    message:$('message').value,tone:$('tone').value,layout:state.layout,photosInside:state.photosInside}));}catch(e){}
 }
 try{
   const d=JSON.parse(localStorage.getItem('longhand-draft')||'null');
@@ -443,7 +444,7 @@ try{
     if(THEMES[d.theme]){state.theme=d.theme;document.querySelectorAll('.theme-btn').forEach(x=>x.classList.toggle('active',x.dataset.theme===d.theme));}
     if(STYLES.some(s=>s.id===d.style))state.style=d.style;
     $('recipient').value=d.recipient||'';$('sender').value=d.sender||'';
-    $('message').value=d.message||'';if(d.tone)$('tone').value=d.tone; if(d.layout==='photo')setLayout('photo');
+    $('message').value=d.message||'';if(d.tone)$('tone').value=d.tone; if(d.layout==='photo')setLayout('photo'); if(d.photosInside){state.photosInside=true;$('photosInside').checked=true;}
     document.querySelectorAll('.style-btn').forEach(x=>x.classList.toggle('active',x.dataset.style===state.style));
   }
 }catch(e){}
