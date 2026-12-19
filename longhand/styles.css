@@ -105,3 +105,9 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:22px;border-t
 .card.photo-first .collage.count-3 .polaroid:nth-child(3){width:42%;right:2%;bottom:6%;z-index:2}
 
 .inside-toggle{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+
+.photo-item{display:flex;flex-direction:column;gap:6px;align-items:center}
+.cut-btn{font-size:12.5px;padding:6px 12px}
+.cut-btn.active{background:var(--accent2);border-color:var(--accent2);color:#fff}
+.polaroid.cutout{background:transparent;box-shadow:none;padding:0}
+.polaroid.cutout img{object-fit:contain;filter:drop-shadow(0 16px 22px rgba(60,45,25,.35))}

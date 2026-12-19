@@ -71,13 +71,13 @@ function render(){
   // collage
   const col=$('photoCollage'); col.className='collage count-'+state.photos.length; col.innerHTML='';
   state.photos.forEach((p,i)=>{
-    const d=document.createElement('div'); d.className='polaroid';
-    d.innerHTML=`<img src="${p.url}" alt=""><img class="tape" src="${artSrc(`shared/washi-${i+1}.png`)}" alt="">`;
+    const d=document.createElement('div'); d.className='polaroid'+(p.useCutout&&p.cutout?' cutout':'');
+    d.innerHTML=`<img src="${photoSrc(p)}" alt="">`+(p.useCutout&&p.cutout?'':`<img class="tape" src="${artSrc(`shared/washi-${i+1}.png`)}" alt="">`);
     const im=d.querySelector('img'); im.onload=()=>{d.style.aspectRatio=im.naturalWidth+'/'+im.naturalHeight;};
     col.appendChild(d);
   });
   const strip=$('insidePhotos'); strip.innerHTML='';
-  (state.photosInside?state.photos:[]).forEach(p=>{const d=document.createElement('div');d.className='mini';d.innerHTML=`<img src="${p.url}" alt="">`;
+  (state.photosInside?state.photos:[]).forEach(p=>{const d=document.createElement('div');d.className='mini';d.innerHTML=`<img src="${photoSrc(p)}" alt="">`;
     const im=d.querySelector('img'); im.onload=()=>{d.style.aspectRatio=im.naturalWidth+'/'+im.naturalHeight;}; strip.appendChild(d);});
   $('dividerImg').style.bottom = (state.photosInside&&state.photos.length) ? '23.5%' : '8%';
 
@@ -123,19 +123,41 @@ $('photoInput').addEventListener('change',e=>{
   const files=[...e.target.files].filter(f=>f.type.startsWith('image/'));
   for(const f of files){
     if(state.photos.length>=3){alert('Maximum 3 photos — remove one first.');break;}
-    state.photos.push({url:URL.createObjectURL(f),name:f.name});
+    state.photos.push({url:URL.createObjectURL(f),name:f.name,blob:f,cutout:null,useCutout:false});
   }
   e.target.value=''; renderPhotoList(); render();
 });
 function renderPhotoList(){
   const list=$('photoList'); list.innerHTML='';
   state.photos.forEach((p,i)=>{
-    const d=document.createElement('div'); d.className='photo-thumb';
-    d.innerHTML=`<img src="${p.url}" alt=""><button type="button" aria-label="Remove photo">×</button>`;
-    d.querySelector('button').onclick=()=>{URL.revokeObjectURL(p.url);state.photos.splice(i,1);renderPhotoList();render();};
+    const d=document.createElement('div'); d.className='photo-item';
+    d.innerHTML=`<div class="photo-thumb"><img src="${p.useCutout&&p.cutout?p.cutout:p.url}" alt="">
+      <button type="button" class="rm" aria-label="Remove photo">×</button></div>
+      <button type="button" class="cut-btn${p.useCutout?' active':''}">${p.busy?'Cutting out…':p.useCutout?'✂ Cutout on':'✂ Cut out subject'}</button>`;
+    d.querySelector('.rm').onclick=()=>{URL.revokeObjectURL(p.url);state.photos.splice(i,1);renderPhotoList();render();};
+    d.querySelector('.cut-btn').onclick=()=>toggleCutout(p);
     list.appendChild(d);
   });
 }
+let bgRemovalLib=null;
+async function toggleCutout(p){
+  if(p.useCutout){p.useCutout=false;renderPhotoList();render();return;}
+  if(p.cutout){p.useCutout=true;renderPhotoList();render();return;}
+  p.busy=true;renderPhotoList();
+  try{
+    if(!bgRemovalLib){
+      bgRemovalLib=await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm');
+    }
+    const remove=bgRemovalLib.removeBackground||bgRemovalLib.default;
+    const blob=await remove(p.blob,{model:'isnet_quint8',output:{format:'image/png'}});
+    p.cutout=URL.createObjectURL(blob);p.useCutout=true;
+  }catch(err){
+    console.error(err);
+    alert('Cutout could not run on this device/browser — the framed photo still works. First use downloads a ~40 MB model, so a good connection helps.');
+  }
+  p.busy=false;renderPhotoList();render();
+}
+const photoSrc=p=>p.useCutout&&p.cutout?p.cutout:p.url;
 
 /* ---------- handwriting sample analysis (in-browser) ---------- */
 $('sampleInput').addEventListener('change',async e=>{
@@ -298,7 +320,7 @@ async function exportCard(kind){
     await document.fonts.ready;
     const t=state.theme; await ensureArt(t); const W=1500,H=2100,size=+$('hwSize').value/100;
     const fontName=styleOf().font.split(',')[0], ink=$('hwInk').value;
-    const photoImgs=await Promise.all(state.photos.map(p=>loadImage(p.url)));
+    const photoImgs=await Promise.all(state.photos.map(p=>loadImage(photoSrc(p))));
     // FRONT
     let cv=document.createElement('canvas');cv.width=W;cv.height=H;let ctx=cv.getContext('2d');
     ctx.drawImage(await loadImage(artSrc(`${t}/front-bg.jpg`)),0,0,W,H);
@@ -336,6 +358,10 @@ async function exportCard(kind){
         const w=img.width*sc+mat*2,h=img.height*sc+mat*2;
         const x=bx+(bw-w)/2,y=by+(bh-h)/2;
         ctx.save();ctx.translate(x+w/2,y+h/2);ctx.rotate(rot);
+        if(state.photos[i].useCutout&&state.photos[i].cutout){
+          ctx.shadowColor='rgba(60,45,25,.35)';ctx.shadowBlur=30;ctx.shadowOffsetY=14;
+          ctx.drawImage(img,-w/2+mat,-h/2+mat,w-mat*2,h-mat*2);ctx.restore();return;
+        }
         ctx.shadowColor='rgba(60,45,25,.25)';ctx.shadowBlur=40;ctx.shadowOffsetY=18;
         ctx.fillStyle='#fff';roundRect(ctx,-w/2,-h/2,w,h,26);ctx.fill();
         ctx.shadowColor='transparent';
