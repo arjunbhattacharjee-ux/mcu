@@ -292,7 +292,7 @@ function wrapText(ctx,text,maxW){
   return lines;
 }
 async function exportCard(kind){
-  const btn=kind==='gif'?$('gifBtn'):$('downloadBtn');
+  const btn=kind==='gif'?$('gifBtn'):kind==='image'?$('imageBtn'):$('downloadBtn');
   const label=btn.innerHTML; btn.disabled=true; btn.textContent='Preparing…';
   try{
     await document.fonts.ready;
@@ -392,7 +392,12 @@ async function exportCard(kind){
       }
     }
     const insideCv=cv;
-    if(kind==='gif'){
+    if(kind==='image'){
+      const c=document.createElement('canvas');c.width=1800;c.height=1260;
+      const x=c.getContext('2d');x.fillStyle='#faf7f1';x.fillRect(0,0,1800,1260);
+      x.drawImage(frontCv,0,0,900,1260);x.drawImage(insideCv,900,0,900,1260);
+      downloadBlob(new Blob([await canvasJpeg(c)],{type:'image/jpeg'}),'longhand-card.jpg');
+    }else if(kind==='gif'){
       downloadBlob(await makeGif(frontCv,insideCv),'longhand-card.gif');
     }else{
       downloadBlob(makePdf([await canvasJpeg(frontCv),await canvasJpeg(insideCv)]),'longhand-card.pdf');
@@ -538,6 +543,7 @@ function lzwGif(indices,minCode){
 
 $('downloadBtn').onclick=()=>exportCard('pdf');
 $('gifBtn').onclick=()=>exportCard('gif');
+$('imageBtn').onclick=()=>exportCard('image');
 
 /* ---------- draft autosave (text only, this browser) ---------- */
 function save(){
