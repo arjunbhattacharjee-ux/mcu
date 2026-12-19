@@ -71,8 +71,8 @@ function render(){
   // collage
   const col=$('photoCollage'); col.className='collage count-'+state.photos.length; col.innerHTML='';
   state.photos.forEach((p,i)=>{
-    const d=document.createElement('div'); d.className='polaroid'+(p.useCutout&&p.cutout?' cutout':'');
-    d.innerHTML=`<img src="${photoSrc(p)}" alt="">`+(p.useCutout&&p.cutout?'':`<img class="tape" src="${artSrc(`shared/washi-${i+1}.png`)}" alt="">`);
+    const d=document.createElement('div'); d.className='polaroid'+(photoSoft(p)?' cutout':'');
+    d.innerHTML=`<img src="${photoSrc(p)}" alt="">`+(photoSoft(p)?'':`<img class="tape" src="${artSrc(`shared/washi-${i+1}.png`)}" alt="">`);
     const im=d.querySelector('img'); im.onload=()=>{d.style.aspectRatio=im.naturalWidth+'/'+im.naturalHeight;};
     col.appendChild(d);
   });
@@ -131,11 +131,13 @@ function renderPhotoList(){
   const list=$('photoList'); list.innerHTML='';
   state.photos.forEach((p,i)=>{
     const d=document.createElement('div'); d.className='photo-item';
-    d.innerHTML=`<div class="photo-thumb"><img src="${p.useCutout&&p.cutout?p.cutout:p.url}" alt="">
+    d.innerHTML=`<div class="photo-thumb"><img src="${photoSrc(p)}" alt="">
       <button type="button" class="rm" aria-label="Remove photo">×</button></div>
-      <button type="button" class="cut-btn${p.useCutout?' active':''}">${p.busy?'Cutting out…':p.useCutout?'✂ Cutout on':'✂ Cut out subject'}</button>`;
+      <button type="button" class="cut-btn${p.useCutout?' active':''}">${p.busy?'Cutting out…':p.useCutout?'✂ Cutout on':'✂ Cut out subject'}</button>
+      <button type="button" class="crop-btn${p.useCrop?' active':''}">${p.useCrop?'▣ Cropped':'▣ Crop borders'}</button>`;
     d.querySelector('.rm').onclick=()=>{URL.revokeObjectURL(p.url);state.photos.splice(i,1);renderPhotoList();render();};
     d.querySelector('.cut-btn').onclick=()=>toggleCutout(p);
+    d.querySelector('.crop-btn').onclick=()=>openCrop(p);
     list.appendChild(d);
   });
 }
@@ -185,7 +187,70 @@ async function cleanCutout(blob){
     return await new Promise(r=>out.toBlob(r,'image/png'));
   }finally{URL.revokeObjectURL(url);}
 }
-const photoSrc=p=>p.useCutout&&p.cutout?p.cutout:p.url;
+
+/* ---------- manual crop: drag borders, feathered soft merge ---------- */
+let cropTarget=null,cropRect={x:.08,y:.08,w:.84,h:.84};
+function drawCropRect(){
+  const img=$('cropImg'),r=$('cropRect');
+  r.style.left=(cropRect.x*img.clientWidth)+'px';r.style.top=(cropRect.y*img.clientHeight)+'px';
+  r.style.width=(cropRect.w*img.clientWidth)+'px';r.style.height=(cropRect.h*img.clientHeight)+'px';
+}
+function openCrop(p){
+  cropTarget=p;cropRect=p.crop?{...p.crop}:{x:.08,y:.08,w:.84,h:.84};
+  const img=$('cropImg');img.src=p.url;
+  $('cropModal').hidden=false;
+  img.onload=drawCropRect; if(img.complete)drawCropRect();
+}
+$('cropCancel').onclick=()=>{$('cropModal').hidden=true;};
+$('cropReset').onclick=()=>{cropRect={x:.08,y:.08,w:.84,h:.84};drawCropRect();};
+(function(){
+  let drag=null;
+  const stage=()=>$('cropStage'),img=()=>$('cropImg');
+  document.addEventListener('pointerdown',e=>{
+    if($('cropModal').hidden)return;
+    const h=e.target.closest('.ch'),rect=e.target.closest('#cropRect');
+    if(!h&&!rect)return;
+    drag={mode:h?[...h.classList].find(c=>c!=='ch'):'move',sx:e.clientX,sy:e.clientY,start:{...cropRect}};
+    e.preventDefault();
+  });
+  document.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    const W=img().clientWidth,H=img().clientHeight;
+    const dx=(e.clientX-drag.sx)/W,dy=(e.clientY-drag.sy)/H,st=drag.start,m=drag.mode;
+    let{x,y,w,h}=st;const min=.08;
+    if(m==='move'){x=Math.min(1-w,Math.max(0,x+dx));y=Math.min(1-h,Math.max(0,y+dy));}
+    if(m.includes('e'))w=Math.min(1-x,Math.max(min,w+dx));
+    if(m.includes('s'))h=Math.min(1-y,Math.max(min,h+dy));
+    if(m.includes('w')){const nx=Math.min(x+w-min,Math.max(0,x+dx));w+=x-nx;x=nx;}
+    if(m.includes('n')){const ny=Math.min(y+h-min,Math.max(0,y+dy));h+=y-ny;y=ny;}
+    cropRect={x,y,w,h};drawCropRect();
+  });
+  document.addEventListener('pointerup',()=>drag=null);
+})();
+$('cropApply').onclick=async()=>{
+  const p=cropTarget;if(!p)return;
+  const img=await loadImage(p.url);
+  const sx=cropRect.x*img.naturalWidth,sy=cropRect.y*img.naturalHeight;
+  const sw=cropRect.w*img.naturalWidth,sh=cropRect.h*img.naturalHeight;
+  const c=document.createElement('canvas');c.width=Math.round(sw);c.height=Math.round(sh);
+  const x=c.getContext('2d');
+  x.filter='saturate(1.06) contrast(0.99) brightness(1.02)';
+  x.drawImage(img,sx,sy,sw,sh,0,0,c.width,c.height);
+  x.filter='none';
+  /* feathered edges so it melts into the card instead of a hard rectangle */
+  const f=Math.max(14,Math.round(Math.min(c.width,c.height)*0.07));
+  const mask=document.createElement('canvas');mask.width=c.width;mask.height=c.height;
+  const mx=mask.getContext('2d');mx.filter=`blur(${f}px)`;mx.fillStyle='#fff';
+  mx.fillRect(f,f,c.width-2*f,c.height-2*f);
+  x.globalCompositeOperation='destination-in';x.drawImage(mask,0,0);
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+  if(p.cropped)URL.revokeObjectURL(p.cropped);
+  p.cropped=URL.createObjectURL(blob);p.crop={...cropRect};p.useCrop=true;p.useCutout=false;
+  $('cropModal').hidden=true;renderPhotoList();render();
+};
+
+const photoSrc=p=>p.useCrop&&p.cropped?p.cropped:(p.useCutout&&p.cutout?p.cutout:p.url);
+const photoSoft=p=>!!((p.useCrop&&p.cropped)||(p.useCutout&&p.cutout));
 
 /* ---------- handwriting sample analysis (in-browser) ---------- */
 $('sampleInput').addEventListener('change',async e=>{
@@ -386,7 +451,7 @@ async function exportCard(kind){
         const w=img.width*sc+mat*2,h=img.height*sc+mat*2;
         const x=bx+(bw-w)/2,y=by+(bh-h)/2;
         ctx.save();ctx.translate(x+w/2,y+h/2);ctx.rotate(rot);
-        if(state.photos[i].useCutout&&state.photos[i].cutout){
+        if(photoSoft(state.photos[i])){
           ctx.shadowColor='rgba(60,45,25,.35)';ctx.shadowBlur=30;ctx.shadowOffsetY=14;
           ctx.drawImage(img,-w/2+mat,-h/2+mat,w-mat*2,h-mat*2);ctx.restore();return;
         }
