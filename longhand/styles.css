@@ -126,3 +126,8 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:22px;border-t
 .ch.nw{left:0;top:0;cursor:nwse-resize}.ch.se{left:100%;top:100%;cursor:nwse-resize}
 .ch.ne{left:100%;top:0;cursor:nesw-resize}.ch.sw{left:0;top:100%;cursor:nesw-resize}
 .crop-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+
+.free-tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+#freeStage{position:relative;line-height:0}
+#freeCanvas{max-width:100%;max-height:58vh;border-radius:8px;background:repeating-conic-gradient(#e8e2d6 0 25%,#f7f2e7 0 50%) 0 0/22px 22px}
+#freeOverlay{position:absolute;left:0;top:0;touch-action:none;cursor:crosshair}

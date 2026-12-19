@@ -134,10 +134,12 @@ function renderPhotoList(){
     d.innerHTML=`<div class="photo-thumb"><img src="${photoSrc(p)}" alt="">
       <button type="button" class="rm" aria-label="Remove photo">×</button></div>
       <button type="button" class="cut-btn${p.useCutout?' active':''}">${p.busy?'Cutting out…':p.useCutout?'✂ Cutout on':'✂ Cut out subject'}</button>
-      <button type="button" class="crop-btn${p.useCrop?' active':''}">${p.useCrop?'▣ Cropped':'▣ Crop borders'}</button>`;
+      <button type="button" class="crop-btn${p.useCrop?' active':''}">${p.useCrop?'▣ Cropped':'▣ Crop borders'}</button>
+      <button type="button" class="free-btn">✏️ Freeform</button>`;
     d.querySelector('.rm').onclick=()=>{URL.revokeObjectURL(p.url);state.photos.splice(i,1);renderPhotoList();render();};
     d.querySelector('.cut-btn').onclick=()=>toggleCutout(p);
     d.querySelector('.crop-btn').onclick=()=>openCrop(p);
+    d.querySelector('.free-btn').onclick=()=>openFree(p);
     list.appendChild(d);
   });
 }
@@ -247,6 +249,109 @@ $('cropApply').onclick=async()=>{
   if(p.cropped)URL.revokeObjectURL(p.cropped);
   p.cropped=URL.createObjectURL(blob);p.crop={...cropRect};p.useCrop=true;p.useCutout=false;
   $('cropModal').hidden=true;renderPhotoList();render();
+};
+
+
+/* ---------- freeform: draw outline (lasso) or erase brush ---------- */
+let freeTarget=null,freeMode='lasso',freePath=[],freeDrawing=false,freeHistory=[];
+function freeSnapshot(){
+  const c=$('freeCanvas'),copy=document.createElement('canvas');
+  copy.width=c.width;copy.height=c.height;copy.getContext('2d').drawImage(c,0,0);
+  freeHistory.push(copy);if(freeHistory.length>12)freeHistory.shift();
+}
+async function openFree(p){
+  freeTarget=p;freeHistory=[];freePath=[];
+  const img=await loadImage(photoSrc(p));
+  const scale=Math.min(1,1400/Math.max(img.naturalWidth,img.naturalHeight));
+  const c=$('freeCanvas');c.width=Math.round(img.naturalWidth*scale);c.height=Math.round(img.naturalHeight*scale);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  $('freeModal').hidden=false;
+  requestAnimationFrame(sizeFreeOverlay);
+}
+function sizeFreeOverlay(){
+  const c=$('freeCanvas'),o=$('freeOverlay');
+  o.width=c.clientWidth;o.height=c.clientHeight;
+  o.style.width=c.clientWidth+'px';o.style.height=c.clientHeight+'px';
+}
+function setFreeMode(m){
+  freeMode=m;
+  $('freeLasso').className=m==='lasso'?'primary':'';
+  $('freeErase').className=m==='erase'?'primary':'';
+  $('freeHint').textContent=m==='lasso'
+    ?'Draw around the part you want to keep with your finger or mouse. Lift to close the shape.'
+    :'Brush over parts to erase them. Works on the current image.';
+}
+$('freeLasso').onclick=()=>setFreeMode('lasso');
+$('freeErase').onclick=()=>setFreeMode('erase');
+$('freeUndo').onclick=()=>{
+  const prev=freeHistory.pop();if(!prev)return;
+  const c=$('freeCanvas');c.width=prev.width;c.height=prev.height;
+  c.getContext('2d').drawImage(prev,0,0);sizeFreeOverlay();
+};
+$('freeCancel').onclick=()=>{$('freeModal').hidden=true;};
+(function(){
+  const pos=e=>{const o=$('freeOverlay'),r=o.getBoundingClientRect();
+    return{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};};
+  document.addEventListener('pointerdown',e=>{
+    if($('freeModal').hidden||e.target!==$('freeOverlay'))return;
+    freeDrawing=true;freePath=[pos(e)];e.preventDefault();
+    if(freeMode==='erase'){freeSnapshot();eraseAt(pos(e));}
+  });
+  document.addEventListener('pointermove',e=>{
+    if(!freeDrawing||$('freeModal').hidden)return;
+    const pt=pos(e);freePath.push(pt);
+    if(freeMode==='erase')eraseAt(pt);else drawFreePath();
+  });
+  document.addEventListener('pointerup',()=>{
+    if(!freeDrawing)return;freeDrawing=false;
+    if(freeMode==='lasso'&&freePath.length>8)applyLasso();
+    $('freeOverlay').getContext('2d').clearRect(0,0,$('freeOverlay').width,$('freeOverlay').height);
+  });
+  function drawFreePath(){
+    const o=$('freeOverlay'),x=o.getContext('2d');
+    x.clearRect(0,0,o.width,o.height);
+    x.strokeStyle='#c2571b';x.lineWidth=3;x.lineJoin='round';x.setLineDash([8,6]);
+    x.beginPath();
+    freePath.forEach((pt,i)=>i?x.lineTo(pt.x*o.width,pt.y*o.height):x.moveTo(pt.x*o.width,pt.y*o.height));
+    x.closePath();x.stroke();
+    x.fillStyle='rgba(194,87,27,.12)';x.fill();
+  }
+  function eraseAt(pt){
+    const c=$('freeCanvas'),x=c.getContext('2d');
+    const r=Math.max(18,Math.min(c.width,c.height)*0.045);
+    x.save();x.globalCompositeOperation='destination-out';
+    const g=x.createRadialGradient(pt.x*c.width,pt.y*c.height,0,pt.x*c.width,pt.y*c.height,r);
+    g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(0.7,'rgba(0,0,0,.85)');g.addColorStop(1,'rgba(0,0,0,0)');
+    x.fillStyle=g;x.beginPath();x.arc(pt.x*c.width,pt.y*c.height,r,0,7);x.fill();x.restore();
+  }
+  function applyLasso(){
+    freeSnapshot();
+    const c=$('freeCanvas'),x=c.getContext('2d');
+    const mask=document.createElement('canvas');mask.width=c.width;mask.height=c.height;
+    const mx=mask.getContext('2d');
+    const f=Math.max(6,Math.round(Math.min(c.width,c.height)*0.012));
+    mx.filter=`blur(${f}px)`;mx.fillStyle='#fff';mx.beginPath();
+    freePath.forEach((pt,i)=>i?mx.lineTo(pt.x*c.width,pt.y*c.height):mx.moveTo(pt.x*c.width,pt.y*c.height));
+    mx.closePath();mx.fill();
+    x.globalCompositeOperation='destination-in';x.drawImage(mask,0,0);
+    x.globalCompositeOperation='source-over';
+  }
+})();
+$('freeApply').onclick=async()=>{
+  const p=freeTarget;if(!p)return;
+  const c=$('freeCanvas'),x=c.getContext('2d');
+  const d=x.getImageData(0,0,c.width,c.height).data;
+  let minX=c.width,minY=c.height,maxX=0,maxY=0;
+  for(let i=3;i<d.length;i+=4){if(d[i]>24){const n=(i-3)/4,xx=n%c.width,yy=(n/c.width)|0;
+    if(xx<minX)minX=xx;if(xx>maxX)maxX=xx;if(yy<minY)minY=yy;if(yy>maxY)maxY=yy;}}
+  let out=c;
+  if(maxX>minX&&maxY>minY){out=document.createElement('canvas');
+    out.width=maxX-minX+1;out.height=maxY-minY+1;
+    out.getContext('2d').drawImage(c,minX,minY,out.width,out.height,0,0,out.width,out.height);}
+  const blob=await new Promise(r=>out.toBlob(r,'image/png'));
+  if(p.cropped)URL.revokeObjectURL(p.cropped);
+  p.cropped=URL.createObjectURL(blob);p.useCrop=true;p.useCutout=false;
+  $('freeModal').hidden=true;renderPhotoList();render();
 };
 
 const photoSrc=p=>p.useCrop&&p.cropped?p.cropped:(p.useCutout&&p.cutout?p.cutout:p.url);

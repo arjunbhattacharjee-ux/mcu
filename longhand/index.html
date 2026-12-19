@@ -124,6 +124,26 @@
     </div>
   </div>
 </div>
+
+<div id="freeModal" class="crop-modal" hidden>
+  <div class="crop-box">
+    <h3>Freeform edit</h3>
+    <p class="hint" id="freeHint">Draw around the part you want to keep with your finger or mouse. Lift to close the shape.</p>
+    <div class="free-tools">
+      <button id="freeLasso" type="button" class="primary">✏️ Draw outline</button>
+      <button id="freeErase" type="button">🧽 Erase brush</button>
+      <button id="freeUndo" type="button">↩ Undo</button>
+    </div>
+    <div id="freeStage" class="crop-stage">
+      <canvas id="freeCanvas"></canvas>
+      <canvas id="freeOverlay"></canvas>
+    </div>
+    <div class="crop-actions">
+      <button id="freeCancel" type="button">Cancel</button>
+      <button id="freeApply" type="button" class="primary">Use this</button>
+    </div>
+  </div>
+</div>
 <script src="art-data/thumbs.js"></script>
 <script src="art-data/shared.js"></script>
 <script src="app.js"></script>
