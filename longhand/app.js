@@ -291,8 +291,9 @@ function wrapText(ctx,text,maxW){
   }
   return lines;
 }
-async function exportCard(){
-  const btn=$('downloadBtn'); btn.disabled=true; btn.textContent='Preparing…';
+async function exportCard(kind){
+  const btn=kind==='gif'?$('gifBtn'):$('downloadBtn');
+  const label=btn.innerHTML; btn.disabled=true; btn.textContent='Preparing…';
   try{
     await document.fonts.ready;
     const t=state.theme; await ensureArt(t); const W=1500,H=2100,size=+$('hwSize').value/100;
@@ -348,7 +349,7 @@ async function exportCard(){
       ctx.drawImage(await loadImage(artSrc(`${t}/sprite-2.png`)),70,H-360,300,300);
       ctx.drawImage(await loadImage(artSrc(`${t}/sprite-6.png`)),W-370,H-380,300,300);
     }
-    const frontJpeg=await canvasJpeg(cv);
+    const frontCv=cv;
     // INSIDE
     cv=document.createElement('canvas');cv.width=W;cv.height=H;ctx=cv.getContext('2d');
     ctx.drawImage(await loadImage(artSrc(`${t}/inside-bg.jpg`)),0,0,W,H);
@@ -390,10 +391,14 @@ async function exportCard(){
         px+=f.w+gap;
       }
     }
-    const insideJpeg=await canvasJpeg(cv);
-    downloadBlob(makePdf([frontJpeg,insideJpeg]),'longhand-card.pdf');
+    const insideCv=cv;
+    if(kind==='gif'){
+      downloadBlob(await makeGif(frontCv,insideCv),'longhand-card.gif');
+    }else{
+      downloadBlob(makePdf([await canvasJpeg(frontCv),await canvasJpeg(insideCv)]),'longhand-card.pdf');
+    }
   }catch(err){alert('Export hit a snag — please try again.');console.error(err);}
-  btn.disabled=false;btn.textContent='Download card';
+  btn.disabled=false;btn.innerHTML=label;
 }
 async function canvasJpeg(canvas){
   const blob=await new Promise(res=>canvas.toBlob(res,'image/jpeg',0.92));
@@ -430,7 +435,109 @@ function makePdf(jpegs){
   text(`trailer\n<< /Size ${count} /Root 1 0 R >>\nstartxref\n${xrefAt}\n%%EOF`);
   return new Blob(chunks,{type:'application/pdf'});
 }
-$('downloadBtn').onclick=exportCard;
+
+/* ---------- animated GIF (front flips to inside) for WhatsApp ---------- */
+async function makeGif(frontCv,insideCv){
+  const W=540,H=756;
+  const frame=(draw)=>{const c=document.createElement('canvas');c.width=W;c.height=H;draw(c.getContext('2d'));return c;};
+  const frames=[];
+  const front=frame(x=>x.drawImage(frontCv,0,0,W,H));
+  const inside=frame(x=>x.drawImage(insideCv,0,0,W,H));
+  frames.push({cv:front,delay:140});
+  for(let i=1;i<=6;i++){ // flip: front squeezes, inside opens
+    const t=i/7,frontSide=t<0.5,src=frontSide?front:inside;
+    const scale=Math.abs(1-2*t);
+    frames.push({cv:frame(x=>{
+      x.fillStyle='#faf7f1';x.fillRect(0,0,W,H);
+      const w=Math.max(2,W*scale);
+      x.save();x.shadowColor='rgba(60,45,25,.3)';x.shadowBlur=24;
+      x.drawImage(src,(W-w)/2,0,w,H);x.restore();
+    }),delay:7});
+  }
+  frames.push({cv:inside,delay:220});
+  return encodeGif(frames,W,H);
+}
+function encodeGif(frames,W,H){
+  // median-cut palette from all frames (sampled)
+  const samples=[];
+  const datas=frames.map(f=>f.cv.getContext('2d').getImageData(0,0,W,H).data);
+  for(const d of datas)for(let i=0;i<d.length;i+=4*37)samples.push([d[i],d[i+1],d[i+2]]);
+  let boxes=[samples];
+  while(boxes.length<256){
+    let bi=-1,best=-1;
+    boxes.forEach((b,i)=>{if(b.length<2)return;
+      const mn=[255,255,255],mx=[0,0,0];
+      for(const px of b)for(let c=0;c<3;c++){if(px[c]<mn[c])mn[c]=px[c];if(px[c]>mx[c])mx[c]=px[c];}
+      const range=Math.max(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]);
+      if(range>best){best=range;bi=i;}});
+    if(bi<0)break;
+    const b=boxes.splice(bi,1)[0];
+    const mn=[255,255,255],mx=[0,0,0];
+    for(const px of b)for(let c=0;c<3;c++){if(px[c]<mn[c])mn[c]=px[c];if(px[c]>mx[c])mx[c]=px[c];}
+    const ch=[mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]].indexOf(Math.max(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]));
+    b.sort((a,z)=>a[ch]-z[ch]);
+    boxes.push(b.slice(0,b.length>>1),b.slice(b.length>>1));
+  }
+  const palette=boxes.map(b=>{
+    const avg=[0,0,0];for(const px of b)for(let c=0;c<3;c++)avg[c]+=px[c];
+    return avg.map(v=>Math.round(v/Math.max(1,b.length)));
+  });
+  while(palette.length<256)palette.push([0,0,0]);
+  const cache=new Map();
+  const nearest=(r,g,b)=>{
+    const key=(r<<16)|(g<<8)|b;let v=cache.get(key);if(v!==undefined)return v;
+    let bd=1e12;v=0;
+    for(let i=0;i<256;i++){const p=palette[i],d=(r-p[0])**2+(g-p[1])**2+(b-p[2])**2;if(d<bd){bd=d;v=i;}}
+    cache.set(key,v);return v;
+  };
+  const out=[];const pushB=b=>out.push(b&0xFF);
+  const pushS=str=>{for(const ch of str)pushB(ch.charCodeAt(0));};
+  const push16=v=>{pushB(v);pushB(v>>8);};
+  pushS('GIF89a');push16(W);push16(H);pushB(0xF7);pushB(0);pushB(0);
+  for(const p of palette){pushB(p[0]);pushB(p[1]);pushB(p[2]);}
+  pushB(0x21);pushB(0xFF);pushB(11);pushS('NETSCAPE2.0');pushB(3);pushB(1);push16(0);pushB(0);
+  frames.forEach((f,fi)=>{
+    pushB(0x21);pushB(0xF9);pushB(4);pushB(0);push16(f.delay);pushB(0);pushB(0);
+    pushB(0x2C);push16(0);push16(0);push16(W);push16(H);pushB(0);
+    const d=datas[fi],indices=new Uint8Array(W*H);
+    for(let i=0,j=0;i<d.length;i+=4,j++)indices[j]=nearest(d[i],d[i+1],d[i+2]);
+    const compressed=lzwGif(indices,8);
+    pushB(8);
+    for(let i=0;i<compressed.length;i+=255){
+      const chunk=compressed.subarray(i,i+255);pushB(chunk.length);
+      for(const b of chunk)pushB(b);
+    }
+    pushB(0);
+  });
+  pushB(0x3B);
+  return new Blob([new Uint8Array(out)],{type:'image/gif'});
+}
+function lzwGif(indices,minCode){
+  const clear=1<<minCode,eoi=clear+1;
+  let dict,next,codeSize;
+  const reset=()=>{dict=new Map();for(let i=0;i<clear;i++)dict.set(String(i),i);next=eoi+1;codeSize=minCode+1;};
+  reset();
+  const bytes=[];let cur=0,bits=0;
+  const emit=code=>{cur|=code<<bits;bits+=codeSize;while(bits>=8){bytes.push(cur&0xFF);cur>>=8;bits-=8;}};
+  emit(clear);
+  let prefix=String(indices[0]);
+  for(let i=1;i<indices.length;i++){
+    const k=indices[i],joined=prefix+','+k;
+    if(dict.has(joined)){prefix=joined;continue;}
+    emit(dict.get(prefix));
+    if(next<4096){
+      dict.set(joined,next++);
+      if(next-1>=(1<<codeSize)&&codeSize<12)codeSize++;
+    }else{emit(clear);reset();}
+    prefix=String(k);
+  }
+  emit(dict.get(prefix));emit(eoi);
+  if(bits>0)bytes.push(cur&0xFF);
+  return new Uint8Array(bytes);
+}
+
+$('downloadBtn').onclick=()=>exportCard('pdf');
+$('gifBtn').onclick=()=>exportCard('gif');
 
 /* ---------- draft autosave (text only, this browser) ---------- */
 function save(){

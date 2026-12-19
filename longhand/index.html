@@ -12,23 +12,16 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><span class="brand-mark">L</span><div><strong>Longhand</strong><small>cards that feel hand-written</small></div></div>
-  <div class="top-actions">
-    <button id="viewFront" class="chip active" type="button">Front</button>
-    <button id="viewInside" class="chip" type="button">Inside</button>
-    <button id="downloadBtn" class="primary" type="button">Download card</button>
-  </div>
+  <div class="wordmark">Longhand</div>
+  <div class="tagline">greeting cards, in your handwriting</div>
 </header>
 
 <main class="layout">
   <section class="panel" aria-label="Card editor">
-    <h1>Make your card</h1>
-    <p class="lede">Pick a theme, add up to 3 photos, write (or generate) a message, and match it to a handwriting style. No login needed.</p>
-
-    <h2>1 · Theme</h2>
+    <h2><span class="step">1</span> Category</h2>
     <div id="themeGrid" class="theme-grid"></div>
 
-    <h2>2 · Photos <span class="hint">optional, max 3</span></h2>
+    <h2><span class="step">2</span> Photos <span class="hint">optional, max 3</span></h2>
     <label class="upload-box" for="photoInput">
       <strong>Add photos</strong><span>The template rearranges itself around 1, 2 or 3 photos.</span>
     </label>
@@ -41,7 +34,7 @@
       <label class="inside-toggle"><input type="checkbox" id="photosInside"> Also inside</label>
     </div>
 
-    <h2>3 · Message</h2>
+    <h2><span class="step">3</span> Message &amp; handwriting</h2>
     <div class="grid2">
       <label>For <input id="recipient" type="text" placeholder="e.g. Mum" maxlength="40"></label>
       <label>From <input id="sender" type="text" placeholder="e.g. Arjun" maxlength="40"></label>
@@ -62,7 +55,7 @@
     </label>
     <div class="row-between"><span id="charCount" class="hint"></span><span class="hint">English only for now</span></div>
 
-    <h2>4 · Handwriting</h2>
+    <h3 class="sub">Your handwriting</h3>
     <label class="upload-box" for="sampleInput">
       <strong>Upload a sample of your handwriting</strong>
       <span>Photo of a few handwritten lines on plain paper. We analyse slant, stroke and whether it's cursive or block, then match the closest style. The image never leaves your browser.</span>
@@ -79,8 +72,11 @@
       <label>Ink <input id="hwInk" type="color" value="#26324a"></label>
     </div>
     <p class="note"><strong>Honest note:</strong> this MVP matches your sample to the closest handwriting style and tunes slant, spacing and wobble — it is not yet a true clone of your exact letterforms. The planned upgrade is a “write the alphabet once” flow that builds a personal font from your own letters.</p>
-  </section>
-
+    <h2><span class="step">4</span> Your card</h2>
+    <div class="face-toggle">
+      <button id="viewFront" class="chip active" type="button">Front</button>
+      <button id="viewInside" class="chip" type="button">Inside</button>
+    </div>
   <section class="stage" aria-label="Card preview">
     <div id="card" class="card theme-birthday">
       <img id="cardBg" class="card-bg" alt="">
@@ -98,7 +94,13 @@
         <div id="insidePhotos" class="inside-photos"></div>
       </div>
     </div>
-    <p class="stage-note">Preview is live. Download gives one print-ready PDF (5 × 7 in) with the front and inside.</p>
+    </section>
+    <h2><span class="step">5</span> Download</h2>
+    <div class="download-row">
+      <button id="downloadBtn" class="primary big" type="button">PDF · print-ready<small>5 × 7 in, front + inside</small></button>
+      <button id="gifBtn" class="primary big alt" type="button">GIF · for WhatsApp<small>animated front → inside</small></button>
+    </div>
+    <p class="stage-note">No account, nothing uploaded — photos and handwriting samples stay in your browser.</p>
   </section>
 </main>
 <footer>Longhand draft · No account, nothing uploaded · Photos and handwriting samples stay in your browser</footer>
