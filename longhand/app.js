@@ -253,7 +253,7 @@ $('cropApply').onclick=async()=>{
 
 
 /* ---------- freeform: draw outline (lasso) or erase brush ---------- */
-let freeTarget=null,freeMode='points',freePath=[],freeDrawing=false,freeHistory=[],freePoints=[];
+let freeTarget=null,freeMode='points',freeShape='oval',freePath=[],freeDrawing=false,freeHistory=[],freePoints=[];
 function freeSnapshot(){
   const c=$('freeCanvas'),copy=document.createElement('canvas');
   copy.width=c.width;copy.height=c.height;copy.getContext('2d').drawImage(c,0,0);
@@ -286,15 +286,28 @@ function setFreeMode(m){
     :'Brush over parts to erase them. Works on the current image.';
   drawPoints();
 }
+
+function shapeBBox(pts){
+  let minX=1,minY=1,maxX=0,maxY=0;
+  pts.forEach(pt=>{minX=Math.min(minX,pt.x);minY=Math.min(minY,pt.y);maxX=Math.max(maxX,pt.x);maxY=Math.max(maxY,pt.y);});
+  return{x:minX,y:minY,w:maxX-minX,h:maxY-minY};
+}
+function shapePath(ctx,b,W,H){
+  const x=b.x*W,y=b.y*H,w=b.w*W,h=b.h*H;
+  ctx.beginPath();
+  if(freeShape==='oval')ctx.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,7);
+  else if(freeShape==='round'){const r=Math.min(w,h)*0.16;ctx.roundRect(x,y,w,h,r);}
+  else ctx.rect(x,y,w,h);
+}
 function drawPoints(){
   const o=$('freeOverlay');if(!o.width)return;
   const x=o.getContext('2d');x.clearRect(0,0,o.width,o.height);
   if(freeMode!=='points'||!freePoints.length)return;
   x.strokeStyle='#c2571b';x.lineWidth=3;x.lineJoin='round';x.setLineDash([8,6]);
-  if(freePoints.length>2)smoothClosedPath(x,freePoints.map(pt=>({x:pt.x*o.width,y:pt.y*o.height})));
+  if(freePoints.length>1)shapePath(x,shapeBBox(freePoints),o.width,o.height);
   else{x.beginPath();freePoints.forEach((pt,i)=>i?x.lineTo(pt.x*o.width,pt.y*o.height):x.moveTo(pt.x*o.width,pt.y*o.height));}
   x.stroke();x.setLineDash([]);
-  if(freePoints.length>2){x.fillStyle='rgba(194,87,27,.12)';x.fill();}
+  if(freePoints.length>1){x.fillStyle='rgba(194,87,27,.12)';x.fill();}
   freePoints.forEach((pt,i)=>{
     x.beginPath();x.arc(pt.x*o.width,pt.y*o.height,i===0?11:9,0,7);
     x.fillStyle=i===0?'#1faa55':'#fff';x.fill();
@@ -302,6 +315,14 @@ function drawPoints(){
   });
 }
 $('freePoints').onclick=()=>setFreeMode('points');
+function setFreeShape(sh){freeShape=sh;
+  $('shapeOval').className=sh==='oval'?'primary':'';
+  $('shapeRound').className=sh==='round'?'primary':'';
+  $('shapeRect').className=sh==='rect'?'primary':'';
+  drawPoints();}
+$('shapeOval').onclick=()=>setFreeShape('oval');
+$('shapeRound').onclick=()=>setFreeShape('round');
+$('shapeRect').onclick=()=>setFreeShape('rect');
 $('freeLasso').onclick=()=>setFreeMode('lasso');
 $('freeErase').onclick=()=>setFreeMode('erase');
 $('freeUndo').onclick=()=>{
@@ -337,7 +358,7 @@ function applyFreePolygon(){
   const mx=mask.getContext('2d');
   const f=Math.max(10,Math.round(Math.min(c.width,c.height)*0.02));
   mx.filter=`blur(${f}px)`;mx.fillStyle='#fff';
-  smoothClosedPath(mx,freePath.map(pt=>({x:pt.x*c.width,y:pt.y*c.height})));
+  shapePath(mx,shapeBBox(freePath),c.width,c.height);
   mx.fill();
   x.globalCompositeOperation='destination-in';x.drawImage(mask,0,0);
   x.globalCompositeOperation='source-over';
