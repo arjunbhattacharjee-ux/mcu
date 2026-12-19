@@ -1,6 +1,16 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const ART = location.pathname.endsWith('/index1.html') ? 'longhand/public/art' : 'public/art';
+const ART_DATA = location.pathname.endsWith('/index1.html') ? 'longhand/art-data' : 'art-data';
+const artSrc = rel => (window.LONGHAND_ART && window.LONGHAND_ART[rel]) || `${ART}/${rel}`;
+const artLoaded = {};
+function ensureArt(theme){
+  if(!artLoaded[theme]) artLoaded[theme]=new Promise(res=>{
+    const sc=document.createElement('script'); sc.src=`${ART_DATA}/${theme}.js`;
+    sc.onload=res; sc.onerror=res; document.head.appendChild(sc);
+  });
+  return artLoaded[theme];
+}
 
 const THEMES = {
   birthday:  {label:'Birthday',  title:'Happy Birthday!', occasion:'birthday'},
@@ -26,8 +36,8 @@ const state = {theme:'birthday', style:'cursive', photos:[], face:'front'};
 for (const [id,t] of Object.entries(THEMES)) {
   const b=document.createElement('button'); b.type='button'; b.className='theme-btn'+(id===state.theme?' active':'');
   b.dataset.theme=id;
-  b.innerHTML=`<img src="${ART}/${id}/front-bg.jpg" alt=""><span>${t.label}</span>`;
-  b.onclick=()=>{state.theme=id;document.querySelectorAll('.theme-btn').forEach(x=>x.classList.toggle('active',x.dataset.theme===id));render();save();};
+  b.innerHTML=`<img src="${artSrc(id+'/thumb.jpg')}" alt=""><span>${t.label}</span>`;
+  b.onclick=async()=>{state.theme=id;await ensureArt(id);document.querySelectorAll('.theme-btn').forEach(x=>x.classList.toggle('active',x.dataset.theme===id));render();save();};
   $('themeGrid').appendChild(b);
 }
 for (const s of STYLES) {
@@ -45,24 +55,24 @@ function seeded(str){let h=0;for(const c of str)h=(h*31+c.charCodeAt(0))|0;retur
 function render(){
   const t=state.theme, card=$('card');
   card.className='card theme-'+t+(state.photos.length?' has-photos':' no-photos');
-  $('cardBg').src=`${ART}/${t}/${state.face==='front'?'front-bg':'inside-bg'}.jpg`;
+  $('cardBg').src=artSrc(`${t}/${state.face==='front'?'front-bg':'inside-bg'}.jpg`);
   $('frontFace').hidden = state.face!=='front';
   $('insideFace').hidden = state.face!=='inside';
   $('viewFront').classList.toggle('active',state.face==='front');
   $('viewInside').classList.toggle('active',state.face==='inside');
-  $('heroImg').src=`${ART}/${t}/hero.png`;
+  $('heroImg').src=artSrc(`${t}/hero.png`);
   $('frontTitle').textContent=THEMES[t].title;
   const hasSprites = t!=='plain';
   $('spriteA').style.display=$('spriteB').style.display=hasSprites?'':'none';
-  if(hasSprites){$('spriteA').src=`${ART}/${t}/sprite-2.png`;$('spriteB').src=`${ART}/${t}/sprite-6.png`;}
-  document.querySelectorAll('.corner').forEach(c=>c.src=`${ART}/${t}/corner.png`);
-  $('dividerImg').src=`${ART}/${t}/divider.png`;
+  if(hasSprites){$('spriteA').src=artSrc(`${t}/sprite-2.png`);$('spriteB').src=artSrc(`${t}/sprite-6.png`);}
+  document.querySelectorAll('.corner').forEach(c=>c.src=artSrc(`${t}/corner.png`));
+  $('dividerImg').src=artSrc(`${t}/divider.png`);
 
   // collage
   const col=$('photoCollage'); col.className='collage count-'+state.photos.length; col.innerHTML='';
   state.photos.forEach((p,i)=>{
     const d=document.createElement('div'); d.className='polaroid';
-    d.innerHTML=`<img src="${p.url}" alt=""><img class="tape" src="${ART}/shared/washi-${i+1}.png" alt="">`;
+    d.innerHTML=`<img src="${p.url}" alt=""><img class="tape" src="${artSrc(`shared/washi-${i+1}.png`)}" alt="">`;
     col.appendChild(d);
   });
   const strip=$('insidePhotos'); strip.innerHTML='';
@@ -268,13 +278,13 @@ async function exportCard(){
   const btn=$('downloadBtn'); btn.disabled=true; btn.textContent='Preparing…';
   try{
     await document.fonts.ready;
-    const t=state.theme,W=1500,H=2100,size=+$('hwSize').value/100;
+    const t=state.theme; await ensureArt(t); const W=1500,H=2100,size=+$('hwSize').value/100;
     const fontName=styleOf().font.split(',')[0], ink=$('hwInk').value;
     const photoImgs=await Promise.all(state.photos.map(p=>loadImage(p.url)));
     // FRONT
     let cv=document.createElement('canvas');cv.width=W;cv.height=H;let ctx=cv.getContext('2d');
-    ctx.drawImage(await loadImage(`${ART}/${t}/front-bg.jpg`),0,0,W,H);
-    const hero=await loadImage(`${ART}/${t}/hero.png`);
+    ctx.drawImage(await loadImage(artSrc(`${t}/front-bg.jpg`)),0,0,W,H);
+    const hero=await loadImage(artSrc(`${t}/hero.png`));
     const heroW=state.photos.length?820:1180, heroH=heroW*hero.height/hero.width;
     ctx.drawImage(hero,(W-heroW)/2,90,heroW,heroH);
     ctx.fillStyle=ink;ctx.textAlign='center';
@@ -286,7 +296,7 @@ async function exportCard(){
       const layouts={1:[[430,1080,640,760,-0.035]],
         2:[[90,1040,640,800,-0.09],[770,980,640,800,0.07]],
         3:[[40,1020,620,720,-0.1],[840,960,620,720,0.09],[440,1420,620,620,-0.035]]};
-      const washi=await loadImage(`${ART}/shared/washi-1.png`);
+      const washi=await loadImage(artSrc('shared/washi-1.png'));
       layouts[state.photos.length].forEach(([x,y,w,h,rot],i)=>{
         ctx.save();ctx.translate(x+w/2,y+h/2);ctx.rotate(rot);
         ctx.shadowColor='rgba(0,0,0,.28)';ctx.shadowBlur=36;ctx.shadowOffsetY=16;
@@ -297,14 +307,14 @@ async function exportCard(){
         ctx.restore();
       });
     }else if(t!=='plain'){
-      ctx.drawImage(await loadImage(`${ART}/${t}/sprite-2.png`),70,H-360,300,300);
-      ctx.drawImage(await loadImage(`${ART}/${t}/sprite-6.png`),W-370,H-380,300,300);
+      ctx.drawImage(await loadImage(artSrc(`${t}/sprite-2.png`)),70,H-360,300,300);
+      ctx.drawImage(await loadImage(artSrc(`${t}/sprite-6.png`)),W-370,H-380,300,300);
     }
     download(cv,'longhand-front.png');
     // INSIDE
     cv=document.createElement('canvas');cv.width=W;cv.height=H;ctx=cv.getContext('2d');
-    ctx.drawImage(await loadImage(`${ART}/${t}/inside-bg.jpg`),0,0,W,H);
-    const corner=await loadImage(`${ART}/${t}/corner.png`),cs=430;
+    ctx.drawImage(await loadImage(artSrc(`${t}/inside-bg.jpg`)),0,0,W,H);
+    const corner=await loadImage(artSrc(`${t}/corner.png`)),cs=430;
     for(const [x,y,sx,sy] of [[0,0,1,1],[W,0,-1,1],[0,H,1,-1],[W,H,-1,-1]]){
       ctx.save();ctx.translate(x,y);ctx.scale(sx,sy);ctx.drawImage(corner,0,0,cs,cs);ctx.restore();
     }
@@ -322,7 +332,7 @@ async function exportCard(){
     if(recipient){ctx.font=`700 ${Math.round(fs*1.2)}px ${fontName}`;drawLine(`Dear ${recipient},`);y+=lh*0.3;ctx.font=`600 ${fs}px ${fontName}`;}
     for(const ln of wrapText(ctx,$('message').value.trim()||'Your message here…',maxW))drawLine(ln);
     if(sender){y+=lh*0.4;drawLine(`— ${sender}`,'right');}
-    const divider=await loadImage(`${ART}/${t}/divider.png`);
+    const divider=await loadImage(artSrc(`${t}/divider.png`));
     ctx.drawImage(divider,300,state.photos.length?1620:1880,900,72);
     if(state.photos.length){
       const pw=360,ph=250,gap=36,total=state.photos.length*pw+(state.photos.length-1)*gap;
@@ -361,4 +371,4 @@ try{
 }catch(e){}
 if(!$('message').value)
   $('message').value='Wishing you a year as wonderful as you make everyone else\'s.\nHappy birthday — cake is on me next time we meet!';
-render();
+render(); ensureArt(state.theme).then(render);
