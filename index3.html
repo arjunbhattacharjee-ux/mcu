@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Sample concept: Aaranya Studio — premium interior design in Bengaluru for apartments, villas and penthouses. Full-home interiors, modular kitchens, wardrobes and turnkey execution across Indiranagar, Koramangala, Whitefield, HSR Layout and Sadashivanagar.">
+<link rel="icon" href="data:,">
+<title>Aaranya Studio — Premium Interior Design in Bengaluru (Sample Concept)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"LocalBusiness","name":"Aaranya Studio (Sample Concept)","description":"Fictional sample interior design studio in Bengaluru used to demonstrate a premium SME website.","address":{"@type":"PostalAddress","addressLocality":"Bengaluru","addressRegion":"Karnataka","addressCountry":"IN"},"areaServed":["Indiranagar","Koramangala","Whitefield","HSR Layout","Sadashivanagar","Hebbal"],"openingHours":"Mo-Sa 10:00-19:00","priceRange":"₹₹₹"}
+</script>
+<style>
+:root{
+  --ivory:#f7f2ea; --paper:#fffdf9; --ink:#1d1712; --ink2:#57493a; --muted:#7d6f5f;
+  --brass:#a4783c; --brass2:#c49a58; --clay:#b4663a; --line:#e4d9c8;
+  --dark:#161110; --dark2:#211a16; --cream:#f3ead d;
+  --serif:"Cormorant Garamond",Georgia,serif; --sans:"Manrope",system-ui,sans-serif;
+  --r:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--ivory);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden;padding-bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(min-width:860px){body{padding-bottom:0}}
+img{display:block;max-width:100%;color:transparent;font-size:0;background:linear-gradient(150deg,#4a3826,#241a12)}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit}
+::selection{background:var(--brass);color:#fff}
+
+/* sample ribbon */
+.ribbon{position:relative;z-index:60;background:var(--dark);color:#e9dcc4;font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;text-align:center;padding:.55rem 1rem}
+.ribbon b{color:var(--brass2)}
+
+/* nav */
+.nav{position:absolute;top:34px;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:1.1rem clamp(1.1rem,4vw,3rem);color:#fff}
+.logo{font-family:var(--serif);font-size:1.55rem;font-weight:600;letter-spacing:.22em}
+.logo small{display:block;font-family:var(--sans);font-size:.58rem;font-weight:700;letter-spacing:.42em;color:#e6d3ae;margin-top:-2px}
+.navlinks{display:none;gap:2rem;font-size:.8rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.navlinks a{opacity:.92}.navlinks a:hover{opacity:1;color:var(--brass2)}
+.navcta{border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:.55rem 1.1rem;font-size:.78rem;font-weight:800;letter-spacing:.08em;backdrop-filter:blur(6px)}
+@media(min-width:860px){.navlinks{display:flex}}
+
+/* hero */
+.hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;color:#fff;isolation:isolate}
+.hero-media{position:absolute;inset:0;z-index:-2;overflow:hidden;background:radial-gradient(120% 90% at 70% 20%,#8a6a42 0%,#4a3826 45%,#1d150f 100%)}
+.hero-media img{width:100%;height:118%;object-fit:cover;object-position:center 30%;will-change:transform;animation:heroZoom 9s ease-out both}
+@keyframes heroZoom{from{transform:scale(1.12)}to{transform:scale(1.02)}}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(18,12,8,.52) 0%,rgba(18,12,8,0) 30%,rgba(18,12,8,.12) 52%,rgba(16,11,8,.88) 100%)}
+.hero-inner{width:100%;max-width:1280px;margin:0 auto;padding:8.5rem clamp(1.1rem,4vw,3rem) 2.2rem}
+.hero-kicker{display:flex;align-items:center;gap:.7rem;font-size:.72rem;font-weight:800;letter-spacing:.3em;text-transform:uppercase;color:#ecd9b4}
+.hero-kicker::before{content:"";width:38px;height:1px;background:var(--brass2)}
+h1{font-family:var(--serif);font-weight:500;font-size:clamp(3.4rem,13.5vw,8.6rem);line-height:.92;letter-spacing:-.01em;margin:.7rem 0 1rem;max-width:9.5ch}
+h1 em{font-style:italic;color:#eecfa0}
+.hero-sub{max-width:34rem;font-size:clamp(1rem,2.6vw,1.18rem);color:#f2e9da}
+.hero-sub b{color:#fff}
+.hero-ctas{display:flex;flex-wrap:wrap;gap:.7rem;margin:1.5rem 0 1.7rem}
+.btn{display:inline-flex;align-items:center;gap:.55rem;border-radius:999px;padding:.95rem 1.6rem;font-weight:800;font-size:.95rem;border:1px solid transparent;cursor:pointer;transition:transform .25s,background .25s;min-height:52px}
+.btn:active{transform:scale(.97)}
+.btn-wa{background:#1faa55;color:#fff;box-shadow:0 14px 34px rgba(20,120,60,.35)}
+.btn-wa:hover{background:#178a45}
+.btn-ghost{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.55);color:#fff;backdrop-filter:blur(8px)}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-brass{background:var(--brass);color:#fff}
+.btn svg{width:19px;height:19px;flex:none}
+.trust{display:flex;flex-wrap:wrap;gap:.5rem 1.6rem;border-top:1px solid rgba(255,255,255,.28);padding-top:1.1rem;font-size:.86rem;color:#eee2cf}
+.trust b{color:#fff}
+.stars{color:#f2c14e;letter-spacing:.15em}
+.sample-tag{font-size:.62rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;border:1px solid currentColor;border-radius:999px;padding:.12rem .5rem;vertical-align:2px;opacity:.85}
+
+/* marquee */
+.marquee{background:var(--dark);color:#dcc9a4;overflow:hidden;padding:.95rem 0;border-block:1px solid #33281e}
+.marquee-track{display:flex;gap:3rem;width:max-content;animation:scroll 30s linear infinite;font-family:var(--serif);font-size:1.25rem;font-style:italic;white-space:nowrap}
+.marquee-track span::after{content:"✦";margin-left:3rem;color:var(--brass2);font-style:normal;font-size:.8rem}
+@keyframes scroll{to{transform:translateX(-50%)}}
+
+/* sections */
+section{padding:clamp(3.6rem,9vw,6.5rem) clamp(1.1rem,4vw,3rem)}
+.wrap{max-width:1280px;margin:0 auto}
+.eyebrow{font-size:.7rem;font-weight:800;letter-spacing:.32em;text-transform:uppercase;color:var(--brass);display:flex;align-items:center;gap:.7rem}
+.eyebrow::before{content:"";width:34px;height:1px;background:var(--brass)}
+h2{font-family:var(--serif);font-weight:500;font-size:clamp(2.4rem,7vw,4.4rem);line-height:1.02;margin:.6rem 0 .8rem;max-width:16ch}
+h2 em{font-style:italic;color:var(--brass)}
+.lede{color:var(--ink2);max-width:38rem;font-size:1.05rem}
+.reveal{transform:translateY(26px);transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.hero-media img,.marquee-track{animation:none}html{scroll-behavior:auto}}
+
+/* intro stats */
+.intro-grid{display:grid;gap:2.4rem}
+@media(min-width:960px){.intro-grid{grid-template-columns:1.15fr .85fr;align-items:end}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.stat{border-top:2px solid var(--brass);padding-top:.8rem}
+.stat .num{font-family:var(--serif);font-size:clamp(2rem,6vw,3.2rem);line-height:1}
+.stat .lbl{font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:.35rem}
+
+/* projects */
+.projects{background:var(--dark);color:#f4ecdd}
+.projects .lede{color:#cbbda3}
+.proj-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:1rem}
+.proj-nav{display:flex;gap:.5rem}
+.proj-nav button{width:48px;height:48px;border-radius:50%;border:1px solid #4a3b2c;background:transparent;color:#ecd9b4;font-size:1.15rem;cursor:pointer}
+.proj-nav button:hover{background:var(--brass);color:#fff;border-color:var(--brass)}
+.proj-track{display:flex;gap:1.1rem;overflow-x:auto;scroll-snap-type:x mandatory;padding:2rem clamp(1.1rem,4vw,3rem) .6rem;margin-inline:calc(-1*clamp(1.1rem,4vw,3rem));scrollbar-width:none}
+.proj-track::-webkit-scrollbar{display:none}
+.proj{flex:0 0 min(82vw,430px);scroll-snap-align:start;border-radius:var(--r);overflow:hidden;background:var(--dark2)}
+.proj figure{height:340px;overflow:hidden;background:linear-gradient(150deg,#4a3826,#241a12)}
+.proj img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.proj:hover img{transform:scale(1.07)}
+.proj-body{padding:1.3rem 1.4rem 1.5rem}
+.proj-body .where{font-size:.68rem;font-weight:800;letter-spacing:.26em;text-transform:uppercase;color:var(--brass2)}
+.proj-body h3{font-family:var(--serif);font-weight:500;font-size:1.8rem;margin:.25rem 0 .35rem}
+.proj-body p{color:#c4b49a;font-size:.93rem}
+.proj-meta{display:flex;gap:1.2rem;margin-top:1rem;padding-top:.9rem;border-top:1px solid #3a2e22;font-size:.8rem;font-weight:700;color:#e6d6b8}
+
+/* before after */
+.ba-grid{display:grid;gap:2.2rem;align-items:center}
+@media(min-width:960px){.ba-grid{grid-template-columns:.85fr 1.15fr}}
+.ba{position:relative;border-radius:var(--r);overflow:hidden;aspect-ratio:4/3;box-shadow:0 30px 60px rgba(60,40,18,.22);touch-action:none}
+.ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ba .after{clip-path:inset(0 0 0 var(--pos,55%))}
+.ba .tag{position:absolute;top:14px;z-index:3;background:rgba(20,14,10,.72);color:#fff;font-size:.68rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;padding:.4rem .8rem;border-radius:999px;backdrop-filter:blur(4px)}
+.ba .tag.b{left:14px}.ba .tag.a{right:14px;background:var(--brass)}
+.ba .handle{position:absolute;top:0;bottom:0;left:var(--pos,55%);width:2px;background:#fff;z-index:4;transform:translateX(-1px);box-shadow:0 0 18px rgba(0,0,0,.45)}
+.ba .knob{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;z-index:5;margin:0}
+.ba-note{font-size:.82rem;color:var(--muted);margin-top:.7rem}
+
+/* services */
+.services{background:var(--paper)}
+.svc-grid{display:grid;gap:1rem;margin-top:2.4rem}
+@media(min-width:760px){.svc-grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1080px){.svc-grid{grid-template-columns:repeat(3,1fr)}}
+.svc{border:1px solid var(--line);border-radius:var(--r);padding:1.7rem;background:var(--ivory);display:flex;flex-direction:column;transition:transform .35s,box-shadow .35s}
+.svc:hover{transform:translateY(-5px);box-shadow:0 24px 44px rgba(80,55,20,.13)}
+.svc .no{font-family:var(--serif);font-style:italic;color:var(--brass);font-size:1.15rem}
+.svc h3{font-family:var(--serif);font-weight:600;font-size:1.65rem;margin:.4rem 0 .5rem;line-height:1.12}
+.svc p{color:var(--ink2);font-size:.94rem;flex:1}
+.svc ul{list-style:none;margin:.9rem 0 1.2rem;display:grid;gap:.4rem;font-size:.88rem;color:var(--ink2)}
+.svc li::before{content:"— ";color:var(--brass);font-weight:800}
+.svc .price{display:flex;align-items:baseline;justify-content:space-between;border-top:1px solid var(--line);padding-top:1rem}
+.svc .price b{font-family:var(--serif);font-size:1.5rem;font-weight:600}
+.svc .price span{font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+/* process */
+.steps{display:grid;gap:0;margin-top:2.4rem;border-top:1px solid var(--line)}
+.step{display:grid;grid-template-columns:64px 1fr;gap:1rem;padding:1.6rem 0;border-bottom:1px solid var(--line);align-items:start}
+@media(min-width:860px){.step{grid-template-columns:110px 1fr 1.2fr;align-items:center}}
+.step .n{font-family:var(--serif);font-size:2.6rem;font-style:italic;color:var(--brass);line-height:1}
+.step h3{font-family:var(--serif);font-weight:600;font-size:1.55rem}
+.step p{color:var(--ink2);font-size:.95rem;grid-column:2}
+@media(min-width:860px){.step p{grid-column:auto}}
+
+/* testimonials */
+.testi{background:linear-gradient(180deg,var(--ivory),#efe4d2)}
+.t-grid{display:grid;gap:1rem;margin-top:2.4rem}
+@media(min-width:900px){.t-grid{grid-template-columns:repeat(3,1fr)}}
+.t-card{background:var(--paper);border-radius:var(--r);padding:1.8rem;border:1px solid var(--line)}
+.t-card blockquote{font-family:var(--serif);font-size:1.32rem;line-height:1.35;font-weight:500;margin:.7rem 0 1.2rem}
+.t-card .who{font-size:.85rem;font-weight:800}
+.t-card .where{font-size:.82rem;color:var(--muted)}
+
+/* areas + faq */
+.areas{display:flex;flex-wrap:wrap;gap:.55rem;margin:1.6rem 0}
+.chip{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:.55rem 1.05rem;font-weight:700;font-size:.88rem}
+.chip:hover{border-color:var(--brass);color:var(--brass)}
+.seo-copy{color:var(--ink2);max-width:52rem;display:grid;gap:1rem}
+.faq{margin-top:2.2rem;border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.25rem .2rem;font-weight:800;font-size:1.02rem;min-height:56px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-family:var(--serif);font-size:1.7rem;color:var(--brass);line-height:1;flex:none}
+.faq details[open] summary::after{content:"–"}
+.faq .ans{padding:0 .2rem 1.4rem;color:var(--ink2);max-width:46rem}
+
+/* consult */
+.consult{background:var(--dark);color:#f4ecdd;position:relative;overflow:hidden}
+.consult::before{content:"Aaranya";position:absolute;right:-.1em;top:-.35em;font-family:var(--serif);font-style:italic;font-size:clamp(7rem,22vw,17rem);color:rgba(196,154,88,.09);pointer-events:none}
+.consult .lede{color:#cbbda3}
+.consult-grid{display:grid;gap:2.6rem;position:relative}
+@media(min-width:960px){.consult-grid{grid-template-columns:1fr 1fr}}
+.facts{display:grid;gap:1.1rem;margin-top:2rem}
+.fact{display:flex;gap:1rem;align-items:flex-start}
+.fact .ic{width:44px;height:44px;flex:none;border:1px solid #4a3b2c;border-radius:50%;display:grid;place-items:center;color:var(--brass2)}
+.fact b{display:block}
+.fact span{color:#c4b49a;font-size:.92rem}
+form.enquiry{background:#fffdf9;color:var(--ink);border-radius:26px;padding:1.8rem;box-shadow:0 34px 70px rgba(0,0,0,.4)}
+form.enquiry h3{font-family:var(--serif);font-weight:600;font-size:1.9rem;line-height:1.1}
+form.enquiry p{color:var(--ink2);font-size:.92rem;margin:.45rem 0 1.3rem}
+.field{margin-bottom:1rem}
+.field label{display:block;font-size:.72rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:.4rem}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:14px;padding:.85rem 1rem;background:var(--ivory);color:var(--ink);min-height:52px}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--brass);outline-offset:1px}
+.frow{display:grid;gap:1rem}
+@media(min-width:560px){.frow{grid-template-columns:1fr 1fr}}
+form.enquiry .btn{width:100%;justify-content:center}
+.msg-out{display:none;margin-top:1rem;background:#eef7f0;border:1px solid #bfe0cb;border-radius:14px;padding:1rem;font-size:.92rem;white-space:pre-wrap}
+.msg-out.show{display:block}
+.copy-row{display:none;gap:.6rem;margin-top:.7rem}
+.copy-row.show{display:flex}
+.copy-row button{flex:1;border:1px solid var(--line);background:#fff;border-radius:999px;padding:.7rem;font-weight:800;cursor:pointer;min-height:48px}
+
+/* footer */
+footer{background:#100c0a;color:#a89377;padding:2.6rem clamp(1.1rem,4vw,3rem) 3rem;font-size:.88rem}
+.foot{max-width:1280px;margin:0 auto;display:grid;gap:1.4rem}
+@media(min-width:860px){.foot{grid-template-columns:1fr 1fr;align-items:end}}
+footer .logo{color:#f0e4cd}
+footer p{max-width:34rem}
+
+/* sticky bar */
+.sticky{position:fixed;left:0;right:0;bottom:0;z-index:70;display:grid;grid-template-columns:1fr 1.35fr;gap:.6rem;padding:.65rem .8rem calc(.65rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:rgba(247,242,234,.88);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.sticky .btn{justify-content:center;padding:.85rem .5rem}
+@media(min-width:860px){.sticky{display:none}}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,20px);z-index:90;background:var(--dark);color:#f3ead9;border:1px solid #4a3b2c;border-radius:16px;padding:.9rem 1.2rem;font-size:.9rem;max-width:min(92vw,430px);text-align:center;opacity:0;pointer-events:none;transition:.35s;box-shadow:0 22px 44px rgba(0,0,0,.35)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(min-width:860px){.toast{bottom:28px}}
+</style>
+</head>
+<body>
+
+<div class="ribbon">Sample concept — fictional studio, prices &amp; reviews are <b>illustrative</b></div>
+
+<header class="hero" id="top">
+  <div class="hero-media"><img id="heroImg" src="https://i.pinimg.com/originals/e8/34/f0/e834f0af2b31086e8ec2fd97fa72383c.png" alt="Warm, sculptural luxury living room with curved ivory sofa, rust cushions and brass lighting designed by a premium interior studio"></div>
+  <nav class="nav" aria-label="Main">
+    <a class="logo" href="#top">AARANYA<small>STUDIO · BENGALURU</small></a>
+    <div class="navlinks">
+      <a href="#projects">Projects</a><a href="#services">Services</a><a href="#process">Process</a><a href="#faq">FAQ</a>
+    </div>
+    <a class="navcta" href="#consult">Book a consultation</a>
+  </nav>
+  <div class="hero-inner">
+    <p class="hero-kicker">Interior design · Bengaluru</p>
+    <h1>Homes that feel like <em>art.</em></h1>
+    <p class="hero-sub"><b>Aaranya Studio</b> designs and builds premium interiors for apartments, villas and penthouses across Bengaluru — one team from first sketch to final styling.</p>
+    <div class="hero-ctas">
+      <button class="btn btn-wa" data-demo="WhatsApp">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.1Z"/></svg>
+        WhatsApp the studio</button>
+      <a class="btn btn-ghost" href="#projects">See recent homes ↓</a>
+    </div>
+    <div class="trust">
+      <span><span class="stars">★★★★★</span> <b>4.9</b> · 212 Google reviews <span class="sample-tag">Sample</span></span>
+      <span><b>140+</b> homes delivered</span>
+      <span><b>10-year</b> workmanship warranty</span>
+      <span>Design + build, in-house</span>
+    </div>
+  </div>
+</header>
+
+<div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee">
+  <span>Full-home interiors</span><span>Modular kitchens</span><span>Wardrobes &amp; storage</span><span>Villas &amp; penthouses</span><span>Turnkey execution</span><span>Space styling</span>
+</div></div>
+
+<main>
+<section aria-labelledby="intro-h">
+  <div class="wrap intro-grid">
+    <div class="reveal">
+      <p class="eyebrow">Why homeowners choose Aaranya</p>
+      <h2 id="intro-h">A Bengaluru interior studio that designs, builds <em>and stands behind</em> your home.</h2>
+      <p class="lede">Most interior projects fail in the gap between the designer and the contractor. We close that gap: our own designers, carpenters and project managers work from one studio in Indiranagar, so the home you approve in 3D is the home you move into — on a fixed quote and a committed date.</p>
+    </div>
+    <div class="stats reveal">
+      <div class="stat"><div class="num"><span data-count="140">140</span>+</div><div class="lbl">Homes delivered</div></div>
+      <div class="stat"><div class="num"><span data-count="45">45</span> days</div><div class="lbl">Typical 3BHK timeline</div></div>
+      <div class="stat"><div class="num"><span data-count="10">10</span> yr</div><div class="lbl">Workmanship warranty</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="projects" id="projects" aria-labelledby="proj-h">
+  <div class="wrap">
+    <div class="proj-head reveal">
+      <div>
+        <p class="eyebrow">Selected work</p>
+        <h2 id="proj-h">Recent homes across <em>Bengaluru</em></h2>
+        <p class="lede">Swipe through sample projects — in a live site, these are the studio’s real photographs, budgets and timelines.</p>
+      </div>
+      <div class="proj-nav">
+        <button id="projPrev" aria-label="Previous project">←</button>
+        <button id="projNext" aria-label="Next project">→</button>
+      </div>
+    </div>
+    <div class="proj-track" id="projTrack">
+      <article class="proj"><figure><img loading="lazy" src="https://bestroomdesigner.com/imgs/living-room-design/living-room-editorial-light-luxury.webp" alt="Sunlit living room with walnut panelling, marble coffee table and boucle armchairs"></figure>
+        <div class="proj-body"><p class="where">Sadashivanagar · Villa</p><h3>The Walnut House</h3><p>Warm minimalism for a family that entertains: book-matched marble, concealed storage and a double-height reading corner.</p>
+        <div class="proj-meta"><span>4,200 sq ft</span><span>16 weeks</span><span>Turnkey</span></div></div></article>
+      <article class="proj"><figure><img loading="lazy" src="https://mir-s3-cdn-cf.behance.net/project_modules/1400/829d93141581447.6256981164dea.jpg" alt="Serene luxury master bedroom with upholstered headboard and warm ambient lighting"></figure>
+        <div class="proj-body"><p class="where">Whitefield · 3BHK Apartment</p><h3>Quiet Luxury, Skyline View</h3><p>A calm master suite with a walk-in wardrobe, fluted panels and layered lighting for slow Sunday mornings.</p>
+        <div class="proj-meta"><span>1,850 sq ft</span><span>7 weeks</span><span>Full home</span></div></div></article>
+      <article class="proj"><figure><img loading="lazy" src="https://uploads-ssl.webflow.com/6369f6073dda3c7d0b9211d1/637fb00ce4ef009895824245_image_h_40.jpeg" alt="Premium modular kitchen with marble island and brass fixtures"></figure>
+        <div class="proj-body"><p class="where">Koramangala · Penthouse</p><h3>The Chef’s Island</h3><p>A marble island kitchen built for hosting — hidden appliances, a breakfast ledge and storage for everything.</p>
+        <div class="proj-meta"><span>Kitchen + dining</span><span>5 weeks</span><span>Modular</span></div></div></article>
+      <article class="proj"><figure><img loading="lazy" src="https://www.atmosferi.com/demos/meridian/img/res-pent.webp" alt="Dramatic double-height penthouse living room at dusk with city views and sculptural chandelier"></figure>
+        <div class="proj-body"><p class="where">Hebbal · Duplex Penthouse</p><h3>Dusk Over the City</h3><p>Double-height drama: a sculptural chandelier, dark oak panelling and glass that frames Bengaluru at blue hour.</p>
+        <div class="proj-meta"><span>3,600 sq ft</span><span>14 weeks</span><span>Turnkey</span></div></div></article>
+      <article class="proj"><figure><img loading="lazy" src="https://mojdesignstudio.com/wp-content/uploads/2026/01/MOJ-Interior-Design-Studio-Home-Interior-Design-04-1.jpg" alt="Elegant dining room with pendant lighting and upholstered chairs"></figure>
+        <div class="proj-body"><p class="where">HSR Layout · 4BHK Apartment</p><h3>Dinner, Every Night</h3><p>A dining room that became the heart of the home — banquette seating, art lighting and a bar tucked into joinery.</p>
+        <div class="proj-meta"><span>2,400 sq ft</span><span>9 weeks</span><span>Full home</span></div></div></article>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="ba-h">
+  <div class="wrap ba-grid">
+    <div class="reveal">
+      <p class="eyebrow">Before → After</p>
+      <h2 id="ba-h">Drag to see what <em>45 days</em> can do.</h2>
+      <p class="lede">Bare shell to styled home: civil work, carpentry, lighting, soft furnishings and final art placement — handled by one accountable team, with weekly photo updates on WhatsApp.</p>
+      <div class="hero-ctas"><a class="btn btn-dark" href="#consult">Start my home →</a></div>
+    </div>
+    <div class="reveal">
+      <div class="ba" id="ba" style="--pos:55%">
+        <img src="https://cloud.funda.nl/valentina_media/219/266/609.jpg?options=width=1440" alt="Empty unfurnished apartment room before interior design">
+        <img class="after" src="https://bestroomdesigner.com/imgs/living-room-design/living-room-editorial-light-luxury.webp" alt="The same style of living room after premium interior design, fully furnished and styled">
+        <span class="tag b">Before</span><span class="tag a">After</span>
+        <div class="handle"><div class="knob">⇔</div></div>
+        <input type="range" id="baRange" min="4" max="96" value="55" aria-label="Reveal before and after">
+      </div>
+      <p class="ba-note">Concept visualisation for this sample — a live site uses the studio’s own before/after photographs of the same room.</p>
+    </div>
+  </div>
+</section>
+
+<section class="services" id="services" aria-labelledby="svc-h">
+  <div class="wrap">
+    <div class="reveal">
+      <p class="eyebrow">Services &amp; sample pricing</p>
+      <h2 id="svc-h">Interior design services in Bengaluru, <em>priced in the open.</em></h2>
+      <p class="lede">Transparent starting prices build trust before the first call. Every quote is itemised — materials, brands and labour — with no mid-project surprises. <span class="sample-tag">Sample prices</span></p>
+    </div>
+    <div class="svc-grid">
+      <article class="svc reveal"><p class="no">No. 01</p><h3>Full-Home Interiors</h3><p>Complete design and execution for 2, 3 and 4BHK apartments — living, bedrooms, kitchen, wardrobes and lighting.</p><ul><li>3D designs before you commit</li><li>Fixed quote, committed date</li><li>Weekly WhatsApp progress updates</li></ul><div class="price"><span>Starting at</span><b>₹8.5 lakh</b></div></article>
+      <article class="svc reveal"><p class="no">No. 02</p><h3>Modular Kitchens</h3><p>Ergonomic kitchens in acrylic, PU and laminate finishes with soft-close hardware and quartz or granite counters.</p><ul><li>Free site measurement</li><li>Branded hardware, 10-yr warranty</li><li>Installed in 3–5 weeks</li></ul><div class="price"><span>Starting at</span><b>₹2.4 lakh</b></div></article>
+      <article class="svc reveal"><p class="no">No. 03</p><h3>Wardrobes &amp; Storage</h3><p>Floor-to-ceiling wardrobes, walk-ins, TV units, pooja units and study nooks built to your exact wall.</p><ul><li>Sliding, hinged &amp; walk-in options</li><li>Internal organisers included</li><li>Factory-finished shutters</li></ul><div class="price"><span>Starting at</span><b>₹1,450 / sq ft</b></div></article>
+      <article class="svc reveal"><p class="no">No. 04</p><h3>Villas &amp; Penthouses</h3><p>Architecture-led interiors for large homes: double-height spaces, home theatres, bars and landscape tie-ins.</p><ul><li>Dedicated design principal</li><li>Imported material sourcing</li><li>Art &amp; furniture curation</li></ul><div class="price"><span>Starting at</span><b>₹25 lakh</b></div></article>
+      <article class="svc reveal"><p class="no">No. 05</p><h3>Renovation &amp; Makeovers</h3><p>Refresh a lived-in home without moving out for months — painting, lighting, carpentry repairs and restyling.</p><ul><li>Room-by-room phasing</li><li>Dust-controlled execution</li><li>Old furniture buy-back</li></ul><div class="price"><span>Starting at</span><b>₹3.9 lakh</b></div></article>
+      <article class="svc reveal"><p class="no">No. 06</p><h3>Design-Only Consultation</h3><p>Layouts, 3D views, material palette and a shopping list — for homeowners who have their own contractor.</p><ul><li>2 design revisions included</li><li>Itemised estimate sheet</li><li>Vendor introductions</li></ul><div class="price"><span>Starting at</span><b>₹49,000</b></div></article>
+    </div>
+  </div>
+</section>
+
+<section id="process" aria-labelledby="proc-h">
+  <div class="wrap">
+    <div class="reveal">
+      <p class="eyebrow">How it works</p>
+      <h2 id="proc-h">From first call to <em>move-in day</em></h2>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><div class="n">01</div><h3>Consult &amp; measure</h3><p>A free 30-minute call, then a site visit anywhere in Bengaluru. We listen first — how you live, host, work and store.</p></div>
+      <div class="step reveal"><div class="n">02</div><h3>Design in 3D</h3><p>Layouts, photorealistic 3D views and a material palette within 10 days. You approve every room before we build anything.</p></div>
+      <div class="step reveal"><div class="n">03</div><h3>Fixed quote</h3><p>An itemised quote with brands and specifications. The price you sign is the price you pay — staged payments linked to milestones.</p></div>
+      <div class="step reveal"><div class="n">04</div><h3>Build &amp; style</h3><p>Our in-house team executes in 45–60 days for most apartments, with weekly photo updates, deep cleaning and final styling.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="testi" aria-labelledby="t-h">
+  <div class="wrap">
+    <div class="reveal">
+      <p class="eyebrow">Homeowner stories <span class="sample-tag">Sample reviews</span></p>
+      <h2 id="t-h">Loved on Google, <em>recommended on WhatsApp</em></h2>
+    </div>
+    <div class="t-grid">
+      <article class="t-card reveal"><span class="stars">★★★★★</span><blockquote>“They handed over our 3BHK in 47 days, exactly on the quoted price. The kitchen alone gets compliments from every guest.”</blockquote><p class="who">Priya &amp; Rohan M.</p><p class="where">3BHK · Whitefield</p></article>
+      <article class="t-card reveal"><span class="stars">★★★★★</span><blockquote>“Weekly photo updates meant I never had to visit the site. It looked exactly like the 3D designs — maybe better.”</blockquote><p class="who">Ananya S.</p><p class="where">2BHK · Indiranagar</p></article>
+      <article class="t-card reveal"><span class="stars">★★★★★</span><blockquote>“Three studios quoted us. Aaranya was the only one with an itemised sheet and a date in writing. Zero surprises.”</blockquote><p class="who">Vikram &amp; Deepa R.</p><p class="where">Villa · Sadashivanagar</p></article>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="areas-h">
+  <div class="wrap">
+    <div class="reveal">
+      <p class="eyebrow">Service areas</p>
+      <h2 id="areas-h">Interior designers near you, <em>across Bengaluru</em></h2>
+      <div class="areas">
+        <span class="chip">Indiranagar</span><span class="chip">Koramangala</span><span class="chip">Whitefield</span><span class="chip">HSR Layout</span><span class="chip">Sadashivanagar</span><span class="chip">Hebbal</span><span class="chip">JP Nagar</span><span class="chip">Bellandur</span><span class="chip">Sarjapur Road</span><span class="chip">Yelahanka</span><span class="chip">Malleshwaram</span><span class="chip">Electronic City</span>
+      </div>
+      <div class="seo-copy">
+        <p>Searching for the <strong>best interior designers in Bengaluru</strong> for a new apartment or villa? Aaranya Studio is a premium interior design company based in Indiranagar, serving homeowners across East, North and South Bengaluru. We specialise in full-home interiors for 2BHK, 3BHK and 4BHK apartments, modular kitchens, wardrobes and turnkey villa interiors.</p>
+        <p>Every project includes 3D design, an itemised fixed quote, in-house execution and a 10-year workmanship warranty. Whether you are moving into a new flat in Whitefield, renovating a villa in Sadashivanagar or fitting out a penthouse in Hebbal, one accountable team designs, builds and styles your home.</p>
+      </div>
+    </div>
+
+    <div class="faq reveal" id="faq">
+      <p class="eyebrow" style="margin-top:3rem">Questions, answered</p>
+      <h2>Before you <em>book a consultation</em></h2>
+      <details><summary>How much do full-home interiors cost in Bengaluru?</summary><p class="ans">For a typical 3BHK apartment, premium full-home interiors in Bengaluru start around ₹8.5 lakh and range upward depending on materials, carpentry volume and finishes. Aaranya provides an itemised, fixed quote after the design stage — the price you sign is the price you pay.</p></details>
+      <details><summary>How long does a 3BHK interior project take?</summary><p class="ans">Most 3BHK apartments are completed in 45–60 days from design approval, including carpentry, painting, lighting and styling. Villas and penthouses typically take 12–16 weeks. Your handover date is committed in writing before work begins.</p></details>
+      <details><summary>Do you charge for the first consultation and site visit?</summary><p class="ans">The first consultation call and site measurement anywhere in Bengaluru are free. You receive a layout discussion and a ballpark estimate before paying anything. Detailed 3D designs begin after a small booking amount, adjusted against your project.</p></details>
+      <details><summary>Can I see 3D designs before committing to execution?</summary><p class="ans">Yes. Every room is designed in photorealistic 3D with materials and colours, and revised with you until it feels right. Execution starts only after you approve the designs and the fixed quote.</p></details>
+      <details><summary>What warranty do you provide?</summary><p class="ans">Aaranya offers a 10-year workmanship warranty on carpentry and modular units, plus manufacturer warranties on hardware and appliances. A dedicated support line handles post-handover service requests.</p></details>
+      <details><summary>Which areas of Bengaluru do you serve?</summary><p class="ans">We design and execute homes across Bengaluru, including Indiranagar, Koramangala, Whitefield, HSR Layout, Sadashivanagar, Hebbal, JP Nagar, Bellandur, Sarjapur Road and Yelahanka. Our studio and experience centre are in Indiranagar.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="consult" id="consult" aria-labelledby="c-h">
+  <div class="wrap consult-grid">
+    <div class="reveal">
+      <p class="eyebrow">Free consultation</p>
+      <h2 id="c-h">Tell us about <em>your home.</em></h2>
+      <p class="lede">Fill this in and we’ll draft your WhatsApp message for you — send it in one tap. A designer (not a salesperson) replies within one working day.</p>
+      <div class="facts">
+        <div class="fact"><div class="ic">◎</div><div><b>Studio &amp; experience centre</b><span>100 Ft Road, Indiranagar, Bengaluru <span class="sample-tag">Sample address</span></span></div></div>
+        <div class="fact"><div class="ic">◷</div><div><b>Open Monday–Saturday</b><span>10:00 am – 7:00 pm · Site visits across Bengaluru</span></div></div>
+        <div class="fact"><div class="ic">✆</div><div><b>Call or WhatsApp</b><span>Number connects here on the live site <span class="sample-tag">Sample</span></span></div></div>
+      </div>
+    </div>
+    <form class="enquiry reveal" id="enquiryForm">
+      <h3>Book my free consultation</h3>
+      <p>30 minutes, zero obligation. Get a layout discussion and an honest ballpark for your home.</p>
+      <div class="frow">
+        <div class="field"><label for="fName">Your name</label><input id="fName" required placeholder="e.g. Meera Kapoor" autocomplete="name"></div>
+        <div class="field"><label for="fArea">Area in Bengaluru</label>
+          <select id="fArea"><option>Indiranagar</option><option>Koramangala</option><option>Whitefield</option><option>HSR Layout</option><option>Sadashivanagar</option><option>Hebbal</option><option>JP Nagar</option><option>Other</option></select></div>
+      </div>
+      <div class="frow">
+        <div class="field"><label for="fHome">Home type</label>
+          <select id="fHome"><option>3BHK apartment</option><option>2BHK apartment</option><option>4BHK apartment</option><option>Villa</option><option>Penthouse</option><option>Kitchen / wardrobe only</option></select></div>
+        <div class="field"><label for="fBudget">Budget range</label>
+          <select id="fBudget"><option>₹8–15 lakh</option><option>₹15–25 lakh</option><option>₹25–50 lakh</option><option>₹50 lakh+</option><option>Not sure yet</option></select></div>
+      </div>
+      <div class="field"><label for="fNote">Anything we should know? (optional)</label><textarea id="fNote" rows="2" placeholder="Possession in March, need a pooja unit and a work-from-home corner…"></textarea></div>
+      <button class="btn btn-wa" type="submit">Create my WhatsApp message</button>
+      <div class="msg-out" id="msgOut" aria-live="polite"></div>
+      <div class="copy-row" id="copyRow"><button type="button" id="copyBtn">Copy message</button><button type="button" data-demo="WhatsApp">Open WhatsApp</button></div>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="foot">
+    <div>
+      <p class="logo">AARANYA<small style="display:block;font-family:var(--sans);font-size:.58rem;font-weight:700;letter-spacing:.42em;color:#c49a58">STUDIO · BENGALURU</small></p>
+      <p style="margin-top:.8rem">Premium interior design &amp; turnkey execution for apartments, villas and penthouses across Bengaluru.</p>
+    </div>
+    <p><strong style="color:#e9dcc4">About this page:</strong> a sample concept with a fictional studio, illustrative prices and reviews, built to show how a premium SME website can look cinematic and still convert — call, WhatsApp, pricing, proof, FAQs and local search structure included. On a live site, every fact here is replaced with the real business’s verified details.</p>
+  </div>
+</footer>
+
+<div class="sticky">
+  <button class="btn btn-dark" data-demo="Call">✆ Call studio</button>
+  <button class="btn btn-wa" data-demo="WhatsApp">WhatsApp us</button>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+// marquee duplicate for seamless loop
+var mq=document.getElementById('marquee'); mq.innerHTML+=mq.innerHTML;
+
+// hero parallax (subtle, respects reduced motion)
+var heroImg=document.getElementById('heroImg');
+var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!reduced){
+  var ticking=false;
+  window.addEventListener('scroll',function(){
+    if(ticking) return; ticking=true;
+    requestAnimationFrame(function(){
+      var y=window.scrollY;
+      if(y<window.innerHeight) heroImg.style.transform='translateY('+(y*0.16)+'px) scale(1.04)';
+      ticking=false;
+    });
+  },{passive:true});
+}
+
+// reveal on scroll
+var io=new IntersectionObserver(function(es){
+  es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
+
+// counters
+var cio=new IntersectionObserver(function(es){
+  es.forEach(function(e){
+    if(!e.isIntersecting) return; cio.unobserve(e.target);
+    var end=+e.target.dataset.count, t0=null;
+    function step(t){ if(!t0)t0=t; var p=Math.min((t-t0)/1300,1);
+      e.target.textContent=Math.round(end*(1-Math.pow(1-p,3)));
+      if(p<1) requestAnimationFrame(step); }
+    requestAnimationFrame(step);
+  });
+},{threshold:.5});
+document.querySelectorAll('[data-count]').forEach(function(el){cio.observe(el);});
+
+// project carousel arrows
+var track=document.getElementById('projTrack');
+function slide(dir){ track.scrollBy({left:dir*Math.min(track.clientWidth*0.85,450),behavior:'smooth'}); }
+document.getElementById('projPrev').addEventListener('click',function(){slide(-1);});
+document.getElementById('projNext').addEventListener('click',function(){slide(1);});
+
+// before / after slider
+var ba=document.getElementById('ba'), range=document.getElementById('baRange');
+range.addEventListener('input',function(){ ba.style.setProperty('--pos',range.value+'%'); });
+
+// demo contact buttons (sample: no real number)
+var toast=document.getElementById('toast'), toastTimer;
+document.querySelectorAll('[data-demo]').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    toast.textContent='Sample concept: on the live site this opens '+btn.dataset.demo+' with the studio directly. Try the consultation form below to see the enquiry flow.';
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){toast.classList.remove('show');},4200);
+    document.getElementById('consult').scrollIntoView({behavior:reduced?'auto':'smooth'});
+  });
+});
+
+// enquiry -> WhatsApp message builder
+var form=document.getElementById('enquiryForm'), out=document.getElementById('msgOut'), copyRow=document.getElementById('copyRow');
+form.addEventListener('submit',function(ev){
+  ev.preventDefault();
+  var name=document.getElementById('fName').value.trim()||'there';
+  var msg='Hi Aaranya Studio, I’m '+name+'. I’d like a free interior design consultation for my '
+    +document.getElementById('fHome').value+' in '+document.getElementById('fArea').value
+    +', Bengaluru. My budget is '+document.getElementById('fBudget').value+'.';
+  var note=document.getElementById('fNote').value.trim();
+  if(note) msg+=' '+note;
+  msg+=' Please share available slots this week.';
+  out.textContent=msg; out.classList.add('show'); copyRow.classList.add('show');
+  out.scrollIntoView({behavior:reduced?'auto':'smooth',block:'nearest'});
+});
+document.getElementById('copyBtn').addEventListener('click',function(){
+  var btn=this;
+  function done(){ btn.textContent='Copied ✓'; setTimeout(function(){btn.textContent='Copy message';},2000); }
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(out.textContent).then(done).catch(done); }
+  else{
+    var ta=document.createElement('textarea'); ta.value=out.textContent; document.body.appendChild(ta);
+    ta.select(); try{document.execCommand('copy');}catch(e){} ta.remove(); done();
+  }
+});
+</script>
+</body>
+</html>
